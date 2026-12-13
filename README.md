@@ -2,96 +2,92 @@
 
 # 📝 Novit
 
-**A floating, always-on-top Markdown scratchpad.**
+**A free, open-source floating Markdown scratchpad for Windows.**
 
-> `Ctrl+Shift+N` → write → `Esc` → done.
-> Every keystroke autosaved to a plain `.md` file. That's it.
+Capture a thought without switching apps: press `Ctrl+Shift+N`, write, and get back to work. Novit stays on top and autosaves every note as a plain `.md` file you own.
 
-🌐 **Website:** [novit-site.vercel.app](https://novit-site.vercel.app)
+[⬇️ Download for Windows](https://github.com/alimaandev/novit/releases/latest) · [🌐 Website](https://novit-site.vercel.app) · [⭐ Star on GitHub](https://github.com/alimaandev/novit)
 
-[![Electron](https://img.shields.io/badge/Electron%2039-2C5745?style=for-the-badge&logo=electron&logoColor=EBE3A7)](https://www.electronjs.org)
-[![electron-vite](https://img.shields.io/badge/electron--vite%205-EB7D00?style=for-the-badge&logo=vite&logoColor=2E2910)](https://electron-vite.org)
-[![JavaScript](https://img.shields.io/badge/JavaScript-2E2910?style=for-the-badge&logo=javascript&logoColor=EBE3A7)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-[![License: MIT](https://img.shields.io/badge/License-MIT-2C5745?style=for-the-badge&logo=opensourceinitiative&logoColor=EBE3A7)](LICENSE)
+[![Electron](https://img.shields.io/badge/Electron-2C5745?logo=electron&logoColor=EBE3A7)](https://www.electronjs.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-2C5745?logo=opensourceinitiative&logoColor=EBE3A7)](LICENSE)
 
 </div>
 
----
+![Novit Markdown scratchpad preview](https://raw.githubusercontent.com/alimaandev/novit/main/landing/assets/app-preview.png)
 
-## ✨ What it does
+Novit is a lightweight desktop notes app for quick notes, task lists, and ideas. Its always-on-top window, global hotkey, live Markdown preview, and keyboard-first controls keep a scratchpad close without interrupting your workflow. Unlike a cloud-only notes app, Novit saves notes locally as readable Markdown files.
 
-A tiny frameless window that lives on top of everything. Jot down a thought, hit the hotkey again, and it disappears — but nothing is lost. Every note is a real Markdown file on your disk, waiting for you.
+## Why Novit?
 
-## 🎯 Features
+- **Always within reach:** summon or hide the floating window with `Ctrl+Shift+N` from anywhere.
+- **Notes you own:** autosaved as plain `.md` files that you can back up, sync, or open in any editor.
+- **Write your way:** use the formatting toolbar or Markdown, with a live GitHub-Flavored Markdown preview.
+- **Fast to navigate:** search notes and switch between them from the sidebar or `Ctrl+K` command palette.
+- **No account required:** your notes are stored on your computer.
 
-| | |
+## Features
+
+| Feature | What it does |
 | --- | --- |
-| 🪟 **Floating window** | Frameless & always-on-top — pin it or let it float |
-| ⌨️ **Global hotkey** | `Ctrl+Shift+N` summons the window from anywhere |
-| ✍️ **WYSIWYG editor** | Formatting toolbar, Markdown stays readable underneath |
-| 👀 **Live preview** | GFM rendering as you type, with **clickable task checkboxes** that write back to the note |
-| 💾 **Autosave** | Debounced saving — your work is never lost |
-| 📂 **Notes sidebar** | Create, rename, delete & search notes |
-| 🧭 **Command palette** | `Ctrl+K` — switch notes, run actions, no mouse needed |
-| 🎨 **4 themes** | Olive, purple, cyan & crimson — persisted across restarts |
-| 🖥️ **Tray icon** | Show / hide, new note & quit from the system tray |
+| Floating window | Frameless, always-on-top scratchpad that stays over your other apps |
+| Global hotkey | `Ctrl+Shift+N` shows or hides Novit |
+| Markdown editor | WYSIWYG formatting toolbar, live preview, and clickable task checkboxes |
+| Autosave | Saves changes as you type to local Markdown files |
+| Notes sidebar | Create, rename, delete, and search notes |
+| Command palette | `Ctrl+K` to switch notes or run actions from the keyboard |
+| Themes | Four color themes, remembered between restarts |
+| System tray | Show or hide Novit, create a note, or quit from the tray |
 
-## ⌨️ Keyboard shortcuts
+## Download and install
+
+The latest prebuilt release is a Windows installer. Download it from [GitHub Releases](https://github.com/alimaandev/novit/releases/latest), run the installer, then press `Ctrl+Shift+N` to open your scratchpad.
+
+Prebuilt downloads for macOS and Linux are not currently published. You can build from source on those platforms using the scripts below.
+
+## Keyboard shortcuts
 
 | Shortcut | Action |
 | :--- | :--- |
-| `Ctrl+Shift+N` | Show / hide the window *(global)* |
-| `Ctrl+N` | New note |
-| `Ctrl+K` | Open command palette |
-| `Esc` | Close palette |
+| `Ctrl+Shift+N` | Show or hide the window *(global)* |
+| `Ctrl+N` | Create a note |
+| `Ctrl+K` | Open the command palette |
+| `Esc` | Close the palette |
 
-## 🚀 Getting started
+## Build from source
+
+Requires Node.js and npm.
 
 ```bash
-# install dependencies
+git clone https://github.com/alimaandev/novit.git
+cd novit
 npm install
-
-# development (hot reload)
 npm run dev
-
-# lint
-npm run lint
 ```
 
-### 📦 Building
+Build an installer/package for your platform:
 
 ```bash
-# Windows — installer + portable build
 npm run build:win
-
-# unpacked portable build only
-npm run build:unpack
+npm run build:mac
+npm run build:linux
 ```
 
-Output lands in `dist/`:
+The Windows installer and portable build are written to `dist/`. Run `npm run lint` to check the code.
 
-- `novit-<version>-setup.exe` — installer
-- `win-unpacked/novit.exe` — portable, no install needed
+## Where notes are stored
 
-## 🛠️ Tech stack
-
-| | |
-| :--- | :--- |
-| 🧱 [Electron](https://www.electronjs.org/) | Desktop runtime |
-| ⚡ [electron-vite](https://electron-vite.org) | Fast dev server & build tooling |
-| 📖 [marked](https://marked.js.org/) | Markdown → HTML rendering |
-| 🔄 [turndown](https://github.com/mixmark-io/turndown) | WYSIWYG HTML → Markdown conversion |
-
-## 📁 Where are my notes?
-
-Notes are plain Markdown files in your OS user-data folder — back them up, sync them, edit them with any tool:
+Notes are local plain-text Markdown files in the app's user-data folder:
 
 | OS | Path |
-| :--- | :--- |
-| **Windows** | `%APPDATA%/novit/notes` |
-| **macOS** | `~/Library/Application Support/novit/notes` |
-| **Linux** | `~/.config/novit/notes` |
+| --- | --- |
+| Windows | `%APPDATA%/novit/notes` |
+| macOS | `~/Library/Application Support/novit/notes` |
+| Linux | `~/.config/novit/notes` |
 
-## 📄 License
+## Tech stack
 
-[MIT](LICENSE) © [Ali Sher](https://github.com/alimaandev)
+[Electron](https://www.electronjs.org/) · [electron-vite](https://electron-vite.org/) · [marked](https://marked.js.org/) · [turndown](https://github.com/mixmark-io/turndown)
+
+## License
+
+MIT © [Ali Sher](https://github.com/alimaandev). See [LICENSE](LICENSE).
