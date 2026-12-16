@@ -601,97 +601,277 @@ kbd {
 /* ---------- Sidebar ---------- */
 
 #sidebar {
-  width: 148px;
+  width: 248px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
+  gap: 10px;
+  padding: 14px 10px 10px;
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+  min-height: 0;
+}
+
+.side-section {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 0;
+  flex-shrink: 0;
+}
+
+.side-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  padding: 12px 10px;
-  background: var(--p-glass);
-  backdrop-filter: blur(16px) saturate(150%);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  border-right: 2px solid var(--p-border);
+  height: 22px;
+  padding: 0 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.side-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+
+.side-action {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-xs);
+  border: 1px solid transparent;
+  color: var(--text-3);
+  font-size: 14px;
+  line-height: 1;
+  transition:
+    color 140ms var(--ease),
+    background 140ms var(--ease);
+}
+
+.side-action:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.side-separator {
+  margin: 0 7px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.project-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 174px;
+  overflow-y: auto;
+  flex-shrink: 1;
+}
+
+.project-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 7px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--text-2);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    color 140ms var(--ease),
+    background 140ms var(--ease);
+}
+
+.project-item:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.project-item.active {
+  background: var(--surface-3);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.project-item .project-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-item .project-name::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  vertical-align: 1px;
+  transition: background 140ms var(--ease);
+}
+
+.project-item.active .project-name::before {
+  background: var(--accent);
+}
+
+.project-item .project-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-3);
+}
+
+.project-item .project-delete {
+  display: none;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--text-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.project-item:hover .project-delete {
+  display: flex;
+}
+
+.project-item .project-delete:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-soft);
 }
 
 #note-search {
   width: 100%;
-  padding: 7px 9px;
-  font-size: 11px;
-  font-family: var(--font-ui);
-  color: var(--p-cream);
-  background: var(--p-black);
-  border: 1px solid var(--p-border);
+  height: 30px;
+  flex-shrink: 0;
+  padding: 0 9px;
+  font-size: 12.5px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   outline: none;
-  box-shadow: inset 2px 2px 0 rgba(10, 8, 2, 0.4);
+  box-shadow: none;
   user-select: text;
   -webkit-user-select: text;
+  transition:
+    border-color 140ms var(--ease),
+    box-shadow 140ms var(--ease);
 }
 
 #note-search::placeholder {
-  color: var(--p-cream-faint);
+  color: var(--text-3);
 }
 
 #note-search:focus {
-  border-color: var(--p-orange);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
-#note-list {
+.note-list {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 1px;
 }
 
 .note-item {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
-  padding: 7px 9px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--p-cream-dim);
-  background: var(--p-black);
+  gap: 8px;
+  padding: 7px 8px;
   border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
   cursor: pointer;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  transition: background 80ms steps(2);
+  transition:
+    color 140ms var(--ease),
+    background 140ms var(--ease),
+    border-color 140ms var(--ease),
+    box-shadow 140ms var(--ease);
 }
 
 .note-item:hover {
-  background: var(--p-green-soft);
-  color: var(--p-cream);
+  background: var(--surface-2);
+  color: var(--text);
 }
 
 .note-item.active {
-  background: var(--p-orange-soft);
-  border-color: var(--p-orange);
-  color: var(--p-cream);
-  box-shadow: 3px 3px 0 rgba(10, 8, 2, 0.4);
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: var(--shadow-xs);
+  color: var(--text);
 }
 
 .note-item .note-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
   overflow: hidden;
+}
+
+.note-item .note-title-line {
+  font-size: 12.8px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
 }
 
+.note-item .note-sub {
+  font-size: 11px;
+  color: var(--text-3);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.note-item.active .note-sub {
+  color: var(--text-3);
+}
+
 .note-delete {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
   display: none;
   align-items: center;
   justify-content: center;
   font-size: 12px;
   line-height: 1;
-  color: var(--p-cream-faint);
-  background: var(--p-black);
-  border: 1px solid var(--p-border);
+  color: var(--text-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
 }
 
 .note-item:hover .note-delete {
