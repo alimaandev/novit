@@ -9,16 +9,22 @@
 Projects, tasks, snippets, quick capture and search — every note saved as a plain `.md`
 file you own.
 
-🌐 **Website:** [novit-site.vercel.app](https://novit-site.vercel.app)
+[![Download Novit for Windows](https://img.shields.io/badge/Download_for_Windows-2.0.0-5E6AD2?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/alimaandev/novit/releases/latest)
 
-[![Version](https://img.shields.io/badge/version-2.0.0-2C5745?style=for-the-badge)](package.json)
-[![Electron](https://img.shields.io/badge/Electron%2039-2C5745?style=for-the-badge&logo=electron&logoColor=EBE3A7)](https://www.electronjs.org)
-[![electron-vite](https://img.shields.io/badge/electron--vite%205-EB7D00?style=for-the-badge&logo=vite&logoColor=2E2910)](https://electron-vite.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-2C5745?style=for-the-badge&logo=opensourceinitiative&logoColor=EBE3A7)](LICENSE)
+🌐 **Website:** [novit-site.vercel.app](https://novit-site.vercel.app) · 📦 **Releases:** [GitHub](https://github.com/alimaandev/novit/releases)
+
+[![Version](https://img.shields.io/badge/version-2.0.0-5E6AD2?style=for-the-badge)](package.json)
+[![Electron](https://img.shields.io/badge/Electron%2039-1C1C1F?style=for-the-badge&logo=electron&logoColor=white)](https://www.electronjs.org)
+[![electron-vite](https://img.shields.io/badge/electron--vite%205-5E6AD2?style=for-the-badge&logo=vite&logoColor=white)](https://electron-vite.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-1C1C1F?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
 
 </div>
 
 ---
+
+<p align="center">
+  <img src="landing/assets/app-preview.png" width="720" alt="The Novit workspace showing a note, the project sidebar and the tasks panel" />
+</p>
 
 ## ✨ What it is
 
@@ -46,6 +52,9 @@ app to manage.
 - **Unified palette** — `Ctrl+K` searches notes and commands from one place.
 - **Configurable shortcuts** — remap the global hotkeys in Settings, with conflict
   reporting.
+
+See the [v2.0.0 release notes](https://github.com/alimaandev/novit/releases/tag/v2.0.0)
+for the installer and upgrade notes.
 
 ## 🎯 Features
 
@@ -108,16 +117,19 @@ npm run build
 ### 📦 Building installers
 
 ```bash
-npm run build:win     # Windows installer + portable build
+npm run build:win     # Windows installer (NSIS)
 npm run build:mac     # macOS DMG
 npm run build:linux   # AppImage, snap and deb
-npm run build:unpack  # unpacked app for the current platform
+npm run build:unpack  # unpacked app in dist/ for local testing
 ```
 
 Artifacts land in `dist/`:
 
 - `novit-2.0.0-setup.exe` — Windows installer
-- `win-unpacked/novit.exe` — portable, no install needed
+- `win-unpacked/novit.exe` — unpacked app for local testing
+
+The Windows build is unsigned, so SmartScreen may warn on first launch: choose
+**More info → Run anyway**.
 
 ## 📁 Where are my notes?
 
