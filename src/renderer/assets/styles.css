@@ -2834,3 +2834,138 @@ body.capture-body {
   color: var(--danger);
 }
 
+/* ---------- Responsive ---------- */
+
+@media (max-width: 980px) {
+  :root {
+    --content-pad: 30px;
+  }
+
+  #sidebar {
+    width: 232px;
+  }
+
+  #view-tasks,
+  #view-snippets {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+
+@media (max-width: 880px) {
+  #sidebar {
+    width: 214px;
+  }
+
+  #hotkey-hint,
+  .search-label,
+  .search-trigger kbd,
+  #code-lang {
+    display: none;
+  }
+
+  .search-trigger {
+    width: 30px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .note-project-wrap label {
+    display: none;
+  }
+
+  .view-head h1 {
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --content-pad: 22px;
+  }
+
+  #sidebar {
+    width: 190px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  #app-title {
+    display: none;
+  }
+
+  #view-nav {
+    margin-left: 0;
+  }
+
+  .view-tab {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+
+  #note-header {
+    padding-top: 20px;
+  }
+
+  #note-title {
+    font-size: 24px;
+  }
+
+  #view-tasks,
+  #view-snippets {
+    padding: 26px 22px 10px;
+  }
+
+  .theme-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+
+  .theme-chip {
+    height: 38px;
+  }
+
+  .fmt-sep {
+    display: none;
+  }
+
+  .fmt {
+    min-width: 26px;
+    padding: 0 4px;
+  }
+
+  .control {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (max-width: 700px) {
+  .tab {
+    padding: 0 8px;
+  }
+
+  .note-project-wrap {
+    display: none;
+  }
+
+  .modal-box {
+    max-height: 94vh;
+  }
+
+  .shortcut-input {
+    width: 150px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
