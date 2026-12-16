@@ -141,3 +141,394 @@ const state = {
 }
 
 let editor = null
+
+/* ---------- Projects and notes ---------- */
+
+function setActiveProject(project, persist = true) {
+  state.activeProject = project
+  renderProjects()
+  renderNotes()
+  if (persist && state.settings) {
+    state.settings.lastProject = project
+    window.novit.settings.update({ lastProject: project }).catch(() => {})
+  }
+}
+
+function noteBelongsToView(note) {
+  return state.activeProject === 'All' || note.project === state.activeProject
+}
+
+function renderProjects() {
+  elements.projects.innerHTML = ''
+  const counts = new Map()
+  for (const note of state.notes) counts.set(note.project, (counts.get(note.project) || 0) + 1)
+
+  const all = document.createElement('li')
+  all.className = 'project-item' + (state.activeProject === 'All' ? ' active' : '')
+  all.dataset.project = 'All'
+  const allName = document.createElement('span')
+  allName.className = 'project-name'
+  allName.textContent = 'All notes'
+  const allCount = document.createElement('span')
+  allCount.className = 'project-count'
+  allCount.textContent = String(state.notes.length)
+  all.append(allName, allCount)
+  all.addEventListener('click', () => setActiveProject('All'))
+  elements.projects.appendChild(all)
+
+  for (const project of state.projects) {
+    const item = document.createElement('li')
+    item.className = 'project-item' + (state.activeProject === project ? ' active' : '')
+    item.dataset.project = project
+    item.title = project === 'Inbox' ? 'Inbox' : 'Double-click to rename'
+
+    const name = document.createElement('span')
+    name.className = 'project-name'
+    name.textContent = project
+    const count = document.createElement('span')
+    count.className = 'project-count'
+    count.textContent = String(counts.get(project) || 0)
+    item.append(name, count)
+
+    if (project !== 'Inbox') {
+      const remove = document.createElement('button')
+      remove.type = 'button'
+      remove.className = 'project-delete'
+      remove.textContent = '×'
+      remove.title = 'Delete project (notes move to Inbox)'
+      remove.addEventListener('click', (event) => {
+        event.stopPropagation()
+        deleteProject(project)
+      })
+      item.appendChild(remove)
+      item.addEventListener('dblclick', (event) => {
+        event.stopPropagation()
+        renameProject(project)
+      })
+    }
+
+    item.addEventListener('click', () => setActiveProject(project))
+    elements.projects.appendChild(item)
+  }
+}
+
+function renderNotes() {
+  elements.noteList.innerHTML = ''
+  const query = state.noteFilter.toLowerCase()
+  const visible = state.notes.filter(
+    (note) => noteBelongsToView(note) && note.title.toLowerCase().includes(query)
+  )
+
+  if (visible.length === 0) {
+    const empty = document.createElement('li')
+    empty.className = 'note-empty'
+    empty.textContent = state.notes.length === 0 ? 'No notes yet. Create one below.' : 'No matches'
+    elements.noteList.appendChild(empty)
+    return
+  }
+
+  for (const note of visible) {
+    const item = document.createElement('li')
+    item.className = 'note-item' + (note.path === state.active?.path ? ' active' : '')
+    item.title = note.project === 'All' ? note.title : `${note.title} — ${note.project}`
+
+    const main = document.createElement('span')
+    main.className = 'note-name'
+    const title = document.createElement('span')
+    title.className = 'note-title-line'
+    title.textContent = note.title
+    const sub = document.createElement('span')
+    sub.className = 'note-sub'
+    const meta = []
+    if (state.activeProject === 'All') meta.push(note.project)
+    const relative = formatRelativeTime(note.mtime)
+    if (relative) meta.push(relative)
+    sub.textContent = meta.join(' · ')
+    main.append(title, sub)
+    item.appendChild(main)
+
+    const remove = document.createElement('button')
+    remove.type = 'button'
+    remove.className = 'note-delete'
+    remove.textContent = '×'
+    remove.title = 'Delete note'
+    remove.addEventListener('click', (event) => {
+      event.stopPropagation()
+      deleteNote(note)
+    })
+    item.appendChild(remove)
+
+    item.addEventListener('click', () => openNote(note.path))
+    elements.noteList.appendChild(item)
+  }
+}
+
+function renderProjectSelect() {
+  elements.noteProject.innerHTML = ''
+  if (!state.active) {
+    elements.noteProject.disabled = true
+    return
+  }
+  elements.noteProject.disabled = false
+  for (const project of state.projects) {
+    const option = document.createElement('option')
+    option.value = project
+    option.textContent = project
+    elements.noteProject.appendChild(option)
+  }
+  elements.noteProject.value = state.active.project
+}
+
+async function refreshAll() {
+  const [projects, notes] = await Promise.all([
+    window.novit.projects.list(),
+    window.novit.notes.list('All')
+  ])
+  state.projects = projects
+  state.notes = notes
+  if (state.activeProject !== 'All' && !projects.includes(state.activeProject)) {
+    state.activeProject = 'All'
+  }
+  renderProjects()
+  renderNotes()
+  renderProjectSelect()
+  updateStats()
+}
+
+async function refreshNotes() {
+  state.notes = await window.novit.notes.list('All')
+  renderProjects()
+  renderNotes()
+  renderProjectSelect()
+  updateStats()
+}
+
+function firstVisibleNote() {
+  const visible = state.notes.filter((note) => noteBelongsToView(note))
+  return visible[0] || state.notes[0] || null
+}
+
+function runPendingRename() {
+  clearTimeout(state.renameTimer)
+  state.renameTimer = null
+  if (state.renamePromise) return state.renamePromise
+  const promise = renameActive()
+  state.renamePromise = promise
+  promise.finally(() => {
+    if (state.renamePromise === promise) state.renamePromise = null
+  })
+  return promise
+}
+
+async function flushRename() {
+  if (state.renameTimer || state.renamePromise) return runPendingRename()
+}
+
+function clearActiveNote() {
+  clearTimeout(state.saveTimer)
+  clearTimeout(state.renameTimer)
+  state.dirty = false
+  state.active = null
+  state.text = ''
+  state.revision += 1
+  editor?.setNotePath('')
+  editor?.setValue('')
+  elements.noteTitle.value = ''
+  elements.noteProject.innerHTML = ''
+  elements.noteProject.disabled = true
+  setSaveStatus('saved')
+  updateStats()
+  renderNotes()
+  renderPreview()
+}
+
+async function openNote(path, line = null) {
+  if (state.active?.path === path && line === null && state.view === 'notes') {
+    editor.focus()
+    return
+  }
+  await flushRename()
+  await flushSave()
+  let text
+  try {
+    text = await window.novit.notes.read(path)
+  } catch (error) {
+    showToast(`Could not open note: ${errorMessage(error)}`, 'error')
+    return
+  }
+  let note = state.notes.find((entry) => entry.path === path)
+  if (!note) {
+    await refreshNotes()
+    note = state.notes.find((entry) => entry.path === path)
+  }
+  state.active = note || {
+    path,
+    title: path.split('/').pop().replace(/\.md$/i, ''),
+    project: path.split('/')[0],
+    mtime: Date.now()
+  }
+  state.text = text
+  state.revision += 1
+  state.dirty = false
+  if (state.activeProject !== 'All' && state.active.project !== state.activeProject) {
+    state.activeProject = state.active.project
+  }
+  elements.noteTitle.value = state.active.title
+  editor.setNotePath(state.active.path)
+  editor.setValue(text)
+  renderProjectSelect()
+  renderNotes()
+  renderProjects()
+  updateStats()
+  setSaveStatus('saved')
+  if (state.view !== 'notes') switchView('notes', { skipFlush: true })
+  if (state.mode !== 'edit') renderPreview()
+  if (line) requestAnimationFrame(() => jumpToLine(editor.view, line))
+  else editor.focus()
+}
+
+async function createNote() {
+  try {
+    await flushRename()
+    await flushSave()
+    const project =
+      state.activeProject !== 'All'
+        ? state.activeProject
+        : state.projects.includes(state.settings?.lastProject)
+          ? state.settings.lastProject
+          : 'Inbox'
+    const note = await window.novit.notes.create(project)
+    await refreshAll()
+    await openNote(note.path)
+    elements.noteTitle.focus()
+    elements.noteTitle.select()
+  } catch (error) {
+    showToast(`Could not create note: ${errorMessage(error)}`, 'error')
+  }
+}
+
+async function deleteNote(note) {
+  if (!window.confirm(`Delete "${note.title}"? This cannot be undone.`)) return
+  try {
+    await flushRename()
+    if (state.active?.path === note.path) {
+      clearTimeout(state.saveTimer)
+      state.dirty = false
+    }
+    await window.novit.notes.delete(note.path)
+    const wasActive = state.active?.path === note.path
+    if (wasActive) {
+      state.active = null
+      state.text = ''
+      editor.setNotePath('')
+      editor.setValue('')
+      elements.noteTitle.value = ''
+    }
+    await refreshAll()
+    if (wasActive) {
+      const next = firstVisibleNote()
+      if (next) await openNote(next.path)
+      else clearActiveNote()
+    }
+  } catch (error) {
+    showToast(`Could not delete note: ${errorMessage(error)}`, 'error')
+  }
+}
+
+async function renameActive() {
+  if (!state.active) return
+  const desired = elements.noteTitle.value.trim()
+  if (!desired) {
+    elements.noteTitle.value = state.active.title
+    return
+  }
+  if (desired === state.active.title) return
+  try {
+    await flushSave()
+    const note = await window.novit.notes.rename(state.active.path, desired)
+    state.active = note
+    elements.noteTitle.value = note.title
+    renderProjectSelect()
+    await refreshAll()
+    renderNotes()
+  } catch (error) {
+    showToast(errorMessage(error), 'error')
+    elements.noteTitle.value = state.active.title
+  }
+}
+
+async function moveActiveToProject(project) {
+  if (!state.active || project === state.active.project) return
+  try {
+    await flushRename()
+    await flushSave()
+    const moved = await window.novit.notes.move(state.active.path, project)
+    state.active = moved
+    state.activeProject = project
+    if (state.settings) {
+      state.settings.lastProject = project
+      window.novit.settings.update({ lastProject: project }).catch(() => {})
+    }
+    await refreshAll()
+    renderProjectSelect()
+    renderNotes()
+    showToast(`Moved to ${project}`, 'success')
+  } catch (error) {
+    showToast(`Could not move note: ${errorMessage(error)}`, 'error')
+    renderProjectSelect()
+  }
+}
+
+async function newProject() {
+  const name = window.prompt('New project name:')
+  if (!name || !name.trim()) return
+  try {
+    const created = await window.novit.projects.create(name.trim())
+    await refreshAll()
+    setActiveProject(created)
+    showToast(`Project "${created}" created`, 'success')
+  } catch (error) {
+    showToast(errorMessage(error), 'error')
+  }
+}
+
+async function renameProject(project) {
+  const name = window.prompt(`Rename project "${project}" to:`, project)
+  if (!name || !name.trim() || name.trim() === project) return
+  try {
+    await flushSave()
+    const renamed = await window.novit.projects.rename(project, name.trim())
+    if (state.active && state.active.path.startsWith(`${project}/`)) {
+      state.active.path = `${renamed}/${state.active.path.slice(project.length + 1)}`
+      state.active.project = renamed
+    }
+    if (state.activeProject === project) state.activeProject = renamed
+    await refreshAll()
+    renderProjectSelect()
+    showToast(`Project renamed to "${renamed}"`, 'success')
+  } catch (error) {
+    showToast(errorMessage(error), 'error')
+  }
+}
+
+async function deleteProject(project) {
+  if (!window.confirm(`Delete project "${project}"?\n\nIts notes will be moved to Inbox.`)) return
+  try {
+    await flushSave()
+    const moved = await window.novit.projects.delete(project)
+    const activeMove = moved.find((entry) => entry.from === state.active?.path)
+    if (activeMove) {
+      state.active.path = activeMove.to
+      state.active.project = 'Inbox'
+    }
+    if (state.activeProject === project) state.activeProject = 'Inbox'
+    await refreshAll()
+    renderProjectSelect()
+    showToast(
+      `Project deleted${moved.length ? `, ${moved.length} note(s) moved to Inbox` : ''}`,
+      'success'
+    )
+  } catch (error) {
+    showToast(errorMessage(error), 'error')
+  }
+}

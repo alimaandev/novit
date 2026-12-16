@@ -83,6 +83,61 @@
       </aside>
 
       <main id="workspace">
+        <section id="view-notes" class="view">
+          <div id="note-header">
+            <input id="note-title" type="text" placeholder="Untitled" spellcheck="false" />
+            <div class="note-project-wrap">
+              <label for="note-project">Project</label>
+              <select id="note-project" title="Move note to project"></select>
+            </div>
+          </div>
+
+          <div id="editorbar">
+            <div id="toolbar">
+              <button id="btn-bold" class="fmt" title="Bold" type="button"><b>B</b></button>
+              <button id="btn-italic" class="fmt" title="Italic" type="button"><i>I</i></button>
+              <button id="btn-strike" class="fmt" title="Strikethrough" type="button"><s>S</s></button>
+              <span class="fmt-sep"></span>
+              <button id="btn-h1" class="fmt" title="Heading 1" type="button">H1</button>
+              <button id="btn-h2" class="fmt" title="Heading 2" type="button">H2</button>
+              <button id="btn-h3" class="fmt" title="Heading 3" type="button">H3</button>
+              <span class="fmt-sep"></span>
+              <button id="btn-ul" class="fmt" title="Bullet list" type="button">•</button>
+              <button id="btn-ol" class="fmt" title="Numbered list" type="button">1.</button>
+              <button id="btn-task" class="fmt" title="Task" type="button">☑</button>
+              <button id="btn-quote" class="fmt" title="Quote" type="button">&rsaquo;</button>
+              <button id="btn-code" class="fmt" title="Inline code" type="button">&lt;/&gt;</button>
+              <span class="fmt-sep"></span>
+              <select id="code-lang" class="fmt-select" title="Code block language">
+                <option value="">Code</option>
+                <option value="js">JavaScript</option>
+                <option value="ts">TypeScript</option>
+                <option value="jsx">JSX</option>
+                <option value="tsx">TSX</option>
+                <option value="python">Python</option>
+                <option value="bash">Bash</option>
+                <option value="json">JSON</option>
+                <option value="css">CSS</option>
+                <option value="html">HTML</option>
+                <option value="sql">SQL</option>
+                <option value="md">Markdown</option>
+              </select>
+              <button id="btn-code-block" class="fmt" title="Code block" type="button">{ }</button>
+              <button id="btn-link" class="fmt" title="Link" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </button>
+              <button id="btn-image" class="fmt" title="Attach image" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><rect x="3" y="4" width="18" height="16"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5L6 20"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="content">
+            <div id="editor-host"></div>
+            <article id="preview" aria-live="polite"></article>
+          </div>
+        </section>
+
     </div>
 
     <div id="toast-container" class="toast-container"></div>
