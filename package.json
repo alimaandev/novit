@@ -1,7 +1,7 @@
 {
   "name": "novit",
-  "version": "1.0.0",
-  "description": "A floating, always-on-top Markdown scratchpad",
+  "version": "2.0.0",
+  "description": "A quiet, local-first Markdown workspace with projects, tasks, snippets, quick capture and search",
   "main": "./out/main/index.js",
   "author": "Ali Sher",
   "homepage": "https://github.com/alimaandev/novit",
