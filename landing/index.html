@@ -55,33 +55,54 @@
 
     <main id="top">
       <section class="hero">
-        <div class="hero-inner">
+        <div class="wrap hero-inner">
           <div class="hero-copy">
-            <p class="hero-badge"><span class="badge-dot"></span> Floating · Always-on-top · Autosaved</p>
-            <h1>Notes that float<br /><span class="accent">above everything.</span></h1>
+            <p class="hero-badge">
+              <span class="badge-dot"></span> Novit 2.0
+              <span class="badge-sep"></span> Local-first Markdown
+            </p>
+            <h1>Your notes,<br /><em>finally at home.</em></h1>
             <p class="hero-sub">
-              Novit is a tiny scratchpad window that stays on top of your work.
-              Hit the hotkey, jot it down, close it — every keystroke is saved
-              to a plain <code>.md</code> file on your disk.
+              A quiet workspace for Markdown. Projects, tasks, snippets and quick capture —
+              with every word saved as a plain <code>.md</code> file you own.
             </p>
             <div class="hero-actions">
               <a class="btn btn-primary btn-lg" href="/api/download">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M12 3v12" /><path d="M7 11l5 5 5-5" /><path d="M4 20h16" />
+                </svg>
                 Download for Windows
               </a>
-              <a class="btn btn-ghost btn-lg" href="https://github.com/alimaandev/novit" target="_blank" rel="noopener">View source</a>
+              <a
+                class="btn btn-ghost btn-lg"
+                href="https://github.com/alimaandev/novit"
+                target="_blank"
+                rel="noopener"
+                >View source</a
+              >
             </div>
-            <p class="hero-meta">Windows installer · 94 MB · v1.0.0 · <a href="https://github.com/alimaandev/novit/releases" target="_blank" rel="noopener">other platforms</a></p>
+            <p class="hero-meta">
+              <span>Windows installer</span><span class="meta-dot"></span><span>v2.0.0</span
+              ><span class="meta-dot"></span><span>Free &amp; open source</span>
+            </p>
           </div>
 
           <div class="hero-shot">
             <div class="window-frame">
               <div class="window-bar">
                 <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-                <span class="window-title">Novit</span>
-                <span class="window-tags">✍️ edit · 👀 preview</span>
+                <span class="window-title">Novit — Studio</span>
+                <span class="window-mode">Preview</span>
               </div>
-              <img src="/assets/app-preview.png" alt="Novit preview tab showing a rendered note with a task list" />
+              <img
+                src="/assets/app-preview.png"
+                alt="Novit showing a note in preview mode with projects, a rendered figure and tasks"
+              />
+            </div>
+            <div class="capture-float" aria-hidden="true">
+              <span class="capture-label">Quick capture</span>
+              <span class="capture-line">Sketch the launch note…</span>
+              <span class="capture-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Space</kbd></span>
             </div>
             <div class="shot-glow" aria-hidden="true"></div>
           </div>
