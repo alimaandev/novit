@@ -142,6 +142,140 @@ const state = {
 
 let editor = null
 
+/* ---------- Utilities ---------- */
+
+function formatAccelerator(accelerator) {
+  return String(accelerator || '')
+    .replace(/CommandOrControl|CmdOrCtrl/g, 'Ctrl')
+    .replace(/Control/g, 'Ctrl')
+}
+
+function updateHotkeyHint() {
+  const accelerator = formatAccelerator(state.settings?.shortcuts?.toggleWindow || '')
+  if (!accelerator) {
+    elements.hotkeyHint.textContent = ''
+    return
+  }
+  elements.hotkeyHint.innerHTML = ''
+  for (const part of accelerator.split('+')) {
+    const key = document.createElement('kbd')
+    key.textContent = part
+    elements.hotkeyHint.appendChild(key)
+  }
+}
+
+function todayISO() {
+  const now = new Date()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${now.getFullYear()}-${month}-${day}`
+}
+
+function formatDueDate(iso) {
+  const [year, month, day] = String(iso).split('-').map(Number)
+  if (!year || !month || !day) return iso
+  return new Date(year, month - 1, day).toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: year === new Date().getFullYear() ? undefined : 'numeric'
+  })
+}
+
+function formatRelativeTime(ms) {
+  if (!ms) return ''
+  const diff = Math.max(0, Date.now() - ms)
+  const minute = 60_000
+  const hour = 60 * minute
+  const day = 24 * hour
+  if (diff < minute) return 'just now'
+  if (diff < hour) return `${Math.floor(diff / minute)}m ago`
+  if (diff < day) return `${Math.floor(diff / hour)}h ago`
+  if (diff < 7 * day) return `${Math.floor(diff / day)}d ago`
+  return new Date(ms).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+}
+
+function showToast(message, type = 'info') {
+  const toast = document.createElement('div')
+  toast.className = `toast ${type}`
+  toast.textContent = message
+  elements.toastContainer.appendChild(toast)
+  setTimeout(() => toast.remove(), 3800)
+}
+
+function errorMessage(error) {
+  return error?.message || String(error || 'Something went wrong')
+}
+
+function applyTheme(name) {
+  const theme = THEMES.includes(name) ? name : 'paper'
+  document.documentElement.dataset.theme = theme
+}
+
+function setSaveStatus(status) {
+  elements.saveStatus.className = status
+  const labels = { saved: 'Saved', saving: 'Saving…', unsaved: 'Unsaved', error: 'Save failed' }
+  elements.saveStatus.lastChild.textContent = labels[status] || 'Saved'
+}
+
+function countWords(text) {
+  const trimmed = String(text || '').trim()
+  return trimmed ? trimmed.split(/\s+/).length : 0
+}
+
+function updateStats() {
+  const notes = state.notes.length
+  const words = countWords(state.text)
+  elements.stats.textContent = `${notes} note${notes === 1 ? '' : 's'} · ${words} word${
+    words === 1 ? '' : 's'
+  }`
+  elements.noteCount.textContent = String(notes)
+}
+
+/* ---------- Autosave ---------- */
+
+function markDirty() {
+  state.dirty = true
+  setSaveStatus('unsaved')
+  clearTimeout(state.saveTimer)
+  state.saveTimer = setTimeout(() => {
+    flushSave()
+  }, 500)
+}
+
+async function doSaveLoop() {
+  while (state.dirty && state.active) {
+    const path = state.active.path
+    const text = state.text
+    const revision = state.revision
+    setSaveStatus('saving')
+    try {
+      await window.novit.notes.write(path, text)
+    } catch (error) {
+      state.dirty = true
+      setSaveStatus('error')
+      showToast(`Could not save: ${errorMessage(error)}`, 'error')
+      return
+    }
+    if (state.revision === revision && state.active?.path === path) {
+      state.dirty = false
+      setSaveStatus('saved')
+    }
+  }
+}
+
+function flushSave() {
+  clearTimeout(state.saveTimer)
+  if (!state.active) {
+    state.dirty = false
+    return Promise.resolve()
+  }
+  if (state.savePromise) return state.savePromise
+  state.savePromise = doSaveLoop().finally(() => {
+    state.savePromise = null
+  })
+  return state.savePromise
+}
+
 /* ---------- Preview ---------- */
 
 function schedulePreview() {
@@ -1525,3 +1659,64 @@ function wireAppEvents() {
   })
   window.addEventListener('blur', () => flushSave())
 }
+
+async function init() {
+  wireStaticEvents()
+  wireKeyboard()
+  wireAppEvents()
+
+  state.settings = await window.novit.settings.get()
+
+  if (!THEMES.includes(state.settings.theme)) {
+    state.settings.theme = 'paper'
+    await window.novit.settings.update({ theme: 'paper' }).catch(() => {})
+  }
+
+  // Carry the v1 theme choice over once, then let settings.json own the theme.
+  const legacyTheme = localStorage.getItem('novit:theme')
+  if (!localStorage.getItem('novit:themeMigratedV2')) {
+    if (legacyTheme && THEMES.includes(legacyTheme)) {
+      state.settings.theme = legacyTheme
+      await window.novit.settings.update({ theme: legacyTheme }).catch(() => {})
+    }
+    localStorage.setItem('novit:themeMigratedV2', '1')
+  }
+
+  applyTheme(state.settings.theme)
+  updateHotkeyHint()
+
+  const pinned = await window.novit.window.isAlwaysOnTop().catch(() => false)
+  elements.pinButton.classList.toggle('active', pinned)
+
+  await refreshAll()
+
+  if (state.settings.lastProject && typeof state.settings.lastProject === 'string') {
+    if (
+      state.settings.lastProject === 'All' ||
+      state.projects.includes(state.settings.lastProject)
+    ) {
+      state.activeProject = state.settings.lastProject
+      renderProjects()
+      renderNotes()
+    }
+  }
+
+  applyMode(state.settings.editorMode || 'split')
+
+  const first = firstVisibleNote()
+  if (first) await openNote(first.path)
+  else {
+    clearActiveNote()
+    editor.focus()
+  }
+
+  const failures = await window.novit.settings.shortcutStatus().catch(() => [])
+  for (const failure of failures || []) {
+    showToast(`${failure.accelerator}: ${failure.message}`, 'error')
+  }
+}
+
+init().catch((error) => {
+  console.error(error)
+  showToast(`Novit failed to start: ${errorMessage(error)}`, 'error')
+})
