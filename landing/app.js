@@ -34,9 +34,10 @@ checkReveals()
 fetch('/api/count')
   .then((r) => r.json())
   .then((data) => {
-    if (data && typeof data.count === 'number') {
-      const el = document.getElementById('dl-count')
-      el.textContent = `${data.count.toLocaleString()} downloads`
-    }
+    if (!data || typeof data.count !== 'number') return
+    const el = document.getElementById('dl-count')
+    if (!el) return
+    el.textContent = ` · ${data.count.toLocaleString()} download${data.count === 1 ? '' : 's'}`
+    el.hidden = false
   })
   .catch(() => {})
