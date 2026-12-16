@@ -560,19 +560,22 @@ kbd {
 }
 
 .control:hover {
-  background: var(--p-orange-soft);
-  color: var(--p-cream);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.control:active {
+  background: var(--surface-3);
 }
 
 #btn-pin.active {
-  color: var(--p-orange);
-  background: var(--p-orange-soft);
-  box-shadow: inset 0 0 0 1px var(--p-orange);
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 #btn-hide:hover {
-  background: var(--p-orange-strong);
-  color: var(--p-cream);
+  color: var(--danger);
+  background: var(--danger-soft);
 }
 
 #btn-maximize .icon-restore {
