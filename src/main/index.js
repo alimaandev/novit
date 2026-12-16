@@ -106,3 +106,44 @@ function createMainWindow() {
 
   loadRenderer(mainWindow, 'index.html')
 }
+
+async function ensureCaptureWindow() {
+  if (captureWindow && !captureWindow.isDestroyed()) return captureWindow
+  const win = new BrowserWindow({
+    width: 580,
+    height: 218,
+    show: false,
+    frame: false,
+    resizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    backgroundColor: '#f7f7f5',
+    icon: process.platform === 'win32' ? winIcon : icon,
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      sandbox: false
+    }
+  })
+  captureWindow = win
+  win.on('closed', () => {
+    if (captureWindow === win) captureWindow = null
+  })
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  await loadRenderer(win, 'capture.html')
+  return win
+}
+
+async function openCapture(mode = 'note') {
+  try {
+    const win = await ensureCaptureWindow()
+    if (!win) return
+    sendToWindow(win, 'capture:open', { mode })
+    win.center()
+    win.show()
+    win.focus()
+  } catch (err) {
+    console.error('Could not open quick capture:', err)
+  }
+}
