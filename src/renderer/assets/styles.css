@@ -946,108 +946,154 @@ kbd {
 #workspace {
   flex: 1;
   min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
+  background: var(--surface);
 }
 
-#note-title {
-  padding: 10px 16px 4px;
-  font-size: 15px;
-  font-weight: 650;
-  font-family: var(--font-ui);
-  letter-spacing: -0.01em;
-  color: var(--p-cream);
-  background: transparent;
-  border: none;
-  outline: none;
-  user-select: text;
-  -webkit-user-select: text;
-}
-
-#note-title::placeholder {
-  color: var(--p-cream-faint);
-}
-
-/* ---------- Tabs ---------- */
-
-#tabs {
+.view {
+  flex: 1;
+  min-height: 0;
   display: flex;
-  padding: 6px 12px 8px;
+  flex-direction: column;
+  background: var(--surface);
+}
+
+#view-notes {
+  overflow: hidden;
+}
+
+#note-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 32px var(--content-pad) 2px;
   flex-shrink: 0;
 }
 
-.segmented {
-  display: flex;
-  width: 100%;
-  padding: 3px;
-  gap: 3px;
-  background: var(--p-glass);
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  border: 1px solid var(--p-border);
-  box-shadow: var(--shadow-hard-sm);
-}
-
-.tab {
+#note-title {
   flex: 1;
-  padding: 6px 0;
+  min-width: 0;
+  padding: 0 0 4px;
+  font-family: var(--font-sans);
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid transparent;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+  transition: border-color 140ms var(--ease);
+}
+
+#note-title:hover {
+  border-bottom-color: var(--border);
+}
+
+#note-title:focus {
+  border-bottom-color: var(--accent);
+}
+
+#note-title::placeholder {
+  color: var(--text-3);
+}
+
+.note-project-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.note-project-wrap label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+#note-project {
+  max-width: 138px;
+  height: 26px;
+  padding: 0 6px;
   font-size: 12px;
-  font-weight: 700;
-  color: var(--p-cream-dim);
+  color: var(--text-3);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  outline: none;
+  cursor: pointer;
   transition:
-    color 80ms steps(2),
-    background 80ms steps(2),
-    box-shadow 80ms steps(2);
+    color 140ms var(--ease),
+    border-color 140ms var(--ease),
+    background 140ms var(--ease);
 }
 
-.tab:hover {
-  color: var(--p-cream);
+#note-project:hover {
+  color: var(--text);
+  background: var(--surface-2);
 }
 
-.tab.active {
-  color: var(--p-bg-deep);
-  background: var(--p-cream);
-  box-shadow: 3px 3px 0 rgba(10, 8, 2, 0.4);
+#note-project:focus {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
-/* ---------- Toolbar ---------- */
+#editorbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 2px var(--content-pad) 8px;
+  background: transparent;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
 
 #toolbar {
   display: flex;
   align-items: center;
-  gap: 3px;
-  margin: 0 12px 8px;
-  padding: 5px 6px;
-  background: var(--p-glass);
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  border: 1px solid var(--p-border);
-  box-shadow: var(--shadow-hard-sm);
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
-  flex-shrink: 0;
+  scrollbar-width: none;
+}
+
+#toolbar::-webkit-scrollbar {
+  width: 0;
+  height: 0;
 }
 
 .fmt {
-  min-width: 27px;
+  min-width: 26px;
   height: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0 5px;
-  font-family: var(--font-ui);
   font-size: 11px;
-  font-weight: 700;
-  color: var(--p-cream-dim);
-  background: var(--p-black);
-  border: 1px solid var(--p-border);
-  box-shadow: var(--shadow-hard-sm);
+  font-weight: 500;
+  color: var(--text-3);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
   flex-shrink: 0;
   transition:
-    background 80ms steps(2),
-    color 80ms steps(2),
-    transform 80ms steps(2),
-    box-shadow 80ms steps(2);
+    color 140ms var(--ease),
+    background 140ms var(--ease);
 }
 
 .fmt svg {
