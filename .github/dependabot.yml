@@ -10,8 +10,29 @@ updates:
         patterns:
           - '@codemirror/*'
           - '@lezer/*'
+      minor-and-patch:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+    ignore:
+      - dependency-name: electron
+        update-types: ['version-update:semver-major']
+      - dependency-name: electron-vite
+        update-types: ['version-update:semver-major']
+      - dependency-name: vite
+        update-types: ['version-update:semver-major']
+      - dependency-name: marked
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@codemirror/*'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: '/'
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns:
+          - '*'
