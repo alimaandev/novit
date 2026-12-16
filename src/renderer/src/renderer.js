@@ -142,6 +142,40 @@ const state = {
 
 let editor = null
 
+/* ---------- Preview ---------- */
+
+function schedulePreview() {
+  clearTimeout(state.previewTimer)
+  state.previewTimer = setTimeout(renderPreview, 180)
+}
+
+function renderPreview() {
+  renderInto(elements.preview, state.text, state.active?.path || '')
+  wirePreviewTasks()
+}
+
+function wirePreviewTasks() {
+  const boxes = [...elements.preview.querySelectorAll('li input[type="checkbox"]')]
+  if (boxes.length === 0) return
+  const taskLines = scanTaskLines(state.text)
+  if (boxes.length !== taskLines.length) return
+  for (let index = 0; index < boxes.length; index++) {
+    const box = boxes[index]
+    const task = taskLines[index]
+    box.disabled = false
+    box.checked = task.checked
+    box.closest('li')?.classList.toggle('task-done', task.checked)
+    box.addEventListener('change', () => toggleTaskInEditor(task.index, box.checked))
+  }
+}
+
+function toggleTaskInEditor(lineIndex, checked) {
+  const line = editor.view.state.doc.line(lineIndex + 1)
+  const next = setTaskLineChecked(line.text, checked)
+  if (next === null) return
+  editor.view.dispatch({ changes: { from: line.from, to: line.to, insert: next } })
+}
+
 /* ---------- Projects and notes ---------- */
 
 function setActiveProject(project, persist = true) {
