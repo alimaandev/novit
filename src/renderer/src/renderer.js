@@ -584,3 +584,182 @@ async function deleteProject(project) {
     showToast(errorMessage(error), 'error')
   }
 }
+
+/* ---------- Images ---------- */
+
+const IMAGE_EXT = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/gif': 'gif',
+  'image/webp': 'webp',
+  'image/avif': 'avif',
+  'image/bmp': 'bmp'
+}
+
+function isImageFile(file) {
+  if (!file) return false
+  if (
+    String(file.type || '')
+      .toLowerCase()
+      .startsWith('image/')
+  )
+    return true
+  return /\.(png|jpe?g|gif|webp|avif|bmp)$/i.test(String(file.name || ''))
+}
+
+function imageFileAlt(file) {
+  const stem = String(file.name || '')
+    .replace(/\.[^.]+$/, '')
+    .replace(/[-_]+/g, ' ')
+    .trim()
+  if (!stem || /^(image|pasted image|clipboard|screenshot|blob|untitled)$/i.test(stem)) return ''
+  return stem
+}
+
+function imageFileAttachmentName(file) {
+  if (file.name) return file.name
+  const extension = IMAGE_EXT[String(file.type || '').toLowerCase()] || 'png'
+  return `pasted-image.${extension}`
+}
+
+function dataImagesFromHtml(html) {
+  if (!html || !/<img[\s>]/i.test(html)) return []
+  let parsed
+  try {
+    parsed = new DOMParser().parseFromString(html, 'text/html')
+  } catch {
+    return []
+  }
+  const sources = []
+  for (const image of parsed.querySelectorAll('img')) {
+    const source = image.getAttribute('src') || ''
+    if (/^data:image\//i.test(source)) sources.push(source)
+    const srcset = image.getAttribute('srcset') || ''
+    for (const candidate of srcset.split(',')) {
+      const url = candidate.trim().split(/\s+/)[0]
+      if (/^data:image\//i.test(url)) sources.push(url)
+    }
+  }
+  return sources
+}
+
+function dataImageToFile(source, index) {
+  const match = /^data:(image\/[a-z0-9.+-]+)(;base64)?,([\s\S]*)$/i.exec(
+    String(source || '').trim()
+  )
+  if (!match) return null
+  const mime = match[1].toLowerCase()
+  const extension = IMAGE_EXT[mime]
+  if (!extension) return null
+
+  let bytes
+  try {
+    if (match[2]) {
+      const binary = atob(match[3].replace(/\s+/g, ''))
+      bytes = new Uint8Array(binary.length)
+      for (let position = 0; position < binary.length; position += 1) {
+        bytes[position] = binary.charCodeAt(position)
+      }
+    } else {
+      bytes = new TextEncoder().encode(decodeURIComponent(match[3]))
+    }
+  } catch {
+    return null
+  }
+  if (bytes.length === 0) return null
+  return new File([bytes], `pasted-image-${index + 1}.${extension}`, { type: mime })
+}
+
+/**
+ * Real clipboard payloads differ per platform: screenshots usually arrive as
+ * file items, while browser/Office copies can only expose a data URL in HTML.
+ */
+function collectTransferImages(dataTransfer) {
+  const files = []
+  const sources = []
+
+  const items = dataTransfer?.items
+  if (items) {
+    for (let index = 0; index < items.length; index += 1) {
+      const item = items[index]
+      if (item?.kind !== 'file' || !isImageFile({ type: item.type })) continue
+      const file = item.getAsFile()
+      if (file) files.push(file)
+    }
+  }
+
+  if (files.length === 0 && dataTransfer?.files) {
+    for (const file of dataTransfer.files) {
+      if (isImageFile(file)) files.push(file)
+    }
+  }
+
+  if (files.length === 0) {
+    sources.push(...dataImagesFromHtml(dataTransfer?.getData('text/html') || ''))
+    const plain = (dataTransfer?.getData('text/plain') || '').trim()
+    if (/^data:image\//i.test(plain)) sources.push(plain)
+  }
+
+  return { files, sources: [...new Set(sources)] }
+}
+
+async function uploadImages(files) {
+  if (!state.active) {
+    showToast('Open a note before attaching an image.', 'error')
+    return
+  }
+  const images = [...files].filter(isImageFile)
+  if (images.length === 0) return
+
+  let added = 0
+  for (const file of images) {
+    try {
+      const data = await file.arrayBuffer()
+      const result = await window.novit.attachments.save({
+        notePath: state.active.path,
+        name: imageFileAttachmentName(file),
+        mime: file.type,
+        data
+      })
+      insertImageBlock(editor.view, imageFileAlt(file), result.path)
+      added += 1
+    } catch (error) {
+      showToast(`Could not attach image: ${errorMessage(error)}`, 'error')
+    }
+  }
+  if (added > 0) showToast(added === 1 ? 'Image added' : `${added} images added`, 'success')
+}
+
+function handlePaste(event) {
+  if (!state.active) return
+  const data = event.clipboardData
+  if (!data) return
+
+  const { files, sources } = collectTransferImages(data)
+  if (files.length === 0 && sources.length === 0) return
+
+  event.preventDefault()
+  event.stopPropagation()
+
+  const decoded = sources.map(dataImageToFile).filter(Boolean)
+  const images = [...files, ...decoded]
+  if (images.length === 0) {
+    showToast('Could not read the pasted image. Try copying the image again.', 'error')
+    return
+  }
+  uploadImages(images)
+}
+
+function handleDrop(event) {
+  if (!state.active) return
+  const data = event.dataTransfer
+  if (!data) return
+
+  const { files } = collectTransferImages(data)
+  if (files.length === 0) return
+
+  event.preventDefault()
+  event.stopPropagation()
+  uploadImages(files)
+}
