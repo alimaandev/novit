@@ -331,3 +331,100 @@ function registerIpc() {
     return null
   })
 }
+
+async function handleNotesChange(event) {
+  try {
+    if (event.type === 'update' || event.type === 'create') {
+      await search.reindexPath(event.path)
+    } else if (event.type === 'delete') {
+      await search.removePath(event.path)
+    } else if (event.type === 'rename') {
+      await search.removePath(event.previousPath)
+      await search.reindexPath(event.path)
+    } else if (event.type === 'rebuild') {
+      await search.reindexAll()
+    }
+  } catch (err) {
+    console.error('Search index sync failed:', err)
+  }
+  broadcast('notes:changed', event)
+}
+
+function startWorkspaceWatcher() {
+  try {
+    workspaceWatcher = watch(notes.workspaceRoot(), { recursive: true }, (eventType, filename) => {
+      if (!filename) return
+      const rel = String(filename).replace(/\\/g, '/')
+      if (!rel.toLowerCase().endsWith('.md')) return
+      if (rel.split('/').some((part) => part.startsWith('.'))) return
+      clearTimeout(watchTimers.get(rel))
+      watchTimers.set(
+        rel,
+        setTimeout(async () => {
+          watchTimers.delete(rel)
+          try {
+            await search.reindexPath(rel)
+          } catch (err) {
+            console.error('External note reindex failed:', err)
+          }
+          broadcast('notes:changed', { type: 'external', path: rel })
+        }, 350)
+      )
+    })
+    workspaceWatcher.on('error', (err) => console.warn('Workspace watcher error:', err))
+  } catch (err) {
+    console.warn('Could not watch the notes workspace:', err)
+  }
+}
+
+async function boot() {
+  electronApp.setAppUserModelId('com.novit.app')
+
+  app.on('browser-window-created', (_, window) => {
+    optimizer.watchWindowShortcuts(window)
+  })
+
+  await loadSettings()
+  await notes.ensureWorkspace()
+  installMediaProtocol()
+  try {
+    await search.reindexAll()
+  } catch (err) {
+    console.error('Initial search index build failed:', err)
+  }
+
+  registerIpc()
+  createMainWindow()
+  createTray()
+  shortcutFailures = registerShortcuts(getSettings().shortcuts, shortcutHandlers())
+  updateTray()
+  startWorkspaceWatcher()
+
+  mainWindow?.webContents.once('did-finish-load', () => {
+    sendToWindow(mainWindow, 'shortcuts:status', shortcutFailures)
+  })
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createMainWindow()
+    else showMain()
+  })
+}
+
+notes.onChange(handleNotesChange)
+
+if (!gotLock) {
+  app.quit()
+} else {
+  app.on('second-instance', () => showMain())
+
+  app.whenReady().then(boot)
+
+  app.on('will-quit', () => {
+    unregisterShortcuts()
+    workspaceWatcher?.close()
+  })
+
+  app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') app.quit()
+  })
+}
