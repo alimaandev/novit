@@ -590,15 +590,9 @@ kbd {
   display: block;
 }
 
-#btn-maximize.maximized {
-  color: var(--p-orange);
-}
-
 /* ---------- Layout ---------- */
 
 #layout {
-  position: relative;
-  z-index: 1;
   flex: 1;
   min-height: 0;
   display: flex;
