@@ -937,6 +937,147 @@ function closePalette() {
   editor?.focus()
 }
 
+/* ---------- Settings ---------- */
+
+function renderThemeSwatches() {
+  const current = state.settings?.theme || 'paper'
+  elements.settingsTheme.innerHTML = ''
+  for (const theme of THEMES) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = `theme-swatch${theme === current ? ' active' : ''}`
+    button.dataset.theme = theme
+    button.setAttribute('role', 'radio')
+    button.setAttribute('aria-checked', String(theme === current))
+    button.title = THEME_LABELS[theme]
+
+    const chip = document.createElement('span')
+    chip.className = 'theme-chip'
+    const label = document.createElement('span')
+    label.className = 'theme-name'
+    label.textContent = THEME_LABELS[theme]
+    button.append(chip, label)
+
+    button.addEventListener('click', async () => {
+      applyTheme(theme)
+      if (state.settings) state.settings.theme = theme
+      for (const swatch of elements.settingsTheme.children) {
+        const active = swatch.dataset.theme === theme
+        swatch.classList.toggle('active', active)
+        swatch.setAttribute('aria-checked', String(active))
+      }
+      await window.novit.settings.update({ theme }).catch(() => {})
+    })
+
+    elements.settingsTheme.appendChild(button)
+  }
+}
+
+function openSettings() {
+  if (!state.settings) return
+  state.settingsOpen = true
+  renderThemeSwatches()
+  elements.shortcutErrors.textContent = ''
+  for (const key of SHORTCUT_KEYS) {
+    const input = $(`shortcut-${key}`)
+    const accelerator = state.settings.shortcuts[key] || ''
+    input.dataset.accel = accelerator
+    input.value = formatAccelerator(accelerator)
+  }
+  elements.settingsModal.classList.remove('hidden')
+  elements.settingsTheme.querySelector('.active')?.focus()
+}
+
+function closeSettings() {
+  state.settingsOpen = false
+  elements.settingsModal.classList.add('hidden')
+  editor?.focus()
+}
+
+function acceleratorFromEvent(event) {
+  if (['Control', 'Shift', 'Alt', 'Meta'].includes(event.key)) return null
+  const parts = []
+  if (event.ctrlKey || event.metaKey) parts.push('CommandOrControl')
+  if (event.altKey) parts.push('Alt')
+  if (event.shiftKey) parts.push('Shift')
+
+  let key = event.key
+  if (key === ' ') key = 'Space'
+  else if (key === 'Escape' || key === 'Tab') return null
+  else if (key.length === 1) key = key.toUpperCase()
+  else key = key.charAt(0).toUpperCase() + key.slice(1)
+
+  if (parts.length === 0 && !/^F\d{1,2}$/.test(key)) return null
+  return [...parts, key].join('+')
+}
+
+function wireShortcutInputs() {
+  for (const key of SHORTCUT_KEYS) {
+    const input = $(`shortcut-${key}`)
+    input.addEventListener('focus', () => input.classList.add('recording'))
+    input.addEventListener('blur', () => input.classList.remove('recording'))
+    input.addEventListener('keydown', (event) => {
+      event.preventDefault()
+      if (event.key === 'Backspace' || event.key === 'Delete') {
+        input.dataset.accel = ''
+        input.value = ''
+        return
+      }
+      if (event.key === 'Escape') {
+        input.blur()
+        return
+      }
+      const accelerator = acceleratorFromEvent(event)
+      if (!accelerator) return
+      input.dataset.accel = accelerator
+      input.value = formatAccelerator(accelerator)
+      elements.shortcutErrors.textContent = ''
+    })
+  }
+}
+
+async function saveShortcuts() {
+  const shortcuts = {}
+  for (const key of SHORTCUT_KEYS) {
+    const input = $(`shortcut-${key}`)
+    shortcuts[key] = input.dataset.accel || ''
+  }
+  try {
+    const result = await window.novit.settings.updateShortcuts(shortcuts)
+    state.settings = result.settings
+    updateHotkeyHint()
+    if (result.failures.length > 0) {
+      elements.shortcutErrors.textContent = result.failures
+        .map((failure) => `${failure.accelerator}: ${failure.message}`)
+        .join(' ')
+      showToast('Some shortcuts could not be registered.', 'error')
+      return
+    }
+    closeSettings()
+    showToast('Settings saved', 'success')
+  } catch (error) {
+    elements.shortcutErrors.textContent = errorMessage(error)
+  }
+}
+
+function resetShortcutFields() {
+  for (const key of SHORTCUT_KEYS) {
+    const input = $(`shortcut-${key}`)
+    input.dataset.accel = DEFAULT_SHORTCUTS[key]
+    input.value = formatAccelerator(DEFAULT_SHORTCUTS[key])
+  }
+  elements.shortcutErrors.textContent = ''
+}
+
+async function cycleTheme() {
+  const current = state.settings?.theme || 'paper'
+  const next = THEMES[(THEMES.indexOf(current) + 1) % THEMES.length]
+  applyTheme(next)
+  if (state.settings) state.settings.theme = next
+  if (state.settingsOpen) renderThemeSwatches()
+  await window.novit.settings.update({ theme: next }).catch(() => {})
+}
+
 /* ---------- Images ---------- */
 
 const IMAGE_EXT = {

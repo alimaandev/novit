@@ -191,6 +191,50 @@
       </div>
     </div>
 
+    <div id="settings-modal" class="modal hidden">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h2>Settings</h2>
+          <button id="settings-close" class="modal-close" type="button" title="Close">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="settings-block">
+            <span class="settings-label">Theme</span>
+            <div id="settings-theme" class="theme-grid" role="radiogroup" aria-label="Theme"></div>
+          </div>
+
+          <div class="settings-section">
+            <h3>Global shortcuts</h3>
+            <p class="hint">
+              Click a field and press the shortcut you want. Use Backspace to clear a shortcut.
+            </p>
+            <div class="shortcut-row">
+              <label for="shortcut-toggleWindow">Show / hide Novit</label>
+              <input id="shortcut-toggleWindow" class="shortcut-input" readonly />
+            </div>
+            <div class="shortcut-row">
+              <label for="shortcut-quickCapture">Quick capture</label>
+              <input id="shortcut-quickCapture" class="shortcut-input" readonly />
+            </div>
+            <div class="shortcut-row">
+              <label for="shortcut-quickTask">Quick task</label>
+              <input id="shortcut-quickTask" class="shortcut-input" readonly />
+            </div>
+            <div class="shortcut-row">
+              <label for="shortcut-search">Search from anywhere</label>
+              <input id="shortcut-search" class="shortcut-input" readonly />
+            </div>
+            <p id="shortcut-errors" class="form-error"></p>
+          </div>
+
+          <div class="modal-actions">
+            <button id="shortcuts-reset" class="ghost" type="button">Reset defaults</button>
+            <button id="settings-save" class="primary" type="button">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div id="toast-container" class="toast-container"></div>
     <input id="image-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/bmp" class="hidden" />
 
