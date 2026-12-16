@@ -1,7 +1,7 @@
 const REPO = 'alimaandev/novit'
 const BRANCH = 'download-counter'
 const FILE = 'downloads.json'
-const ASSET = 'https://github.com/alimaandev/novit/releases/download/v1.0.0/novit-1.0.0-setup.exe'
+const ASSET = 'https://github.com/alimaandev/novit/releases/download/v2.0.0/novit-2.0.0-setup.exe'
 
 const HEADERS = {
   Authorization: `Bearer ${process.env.GITHUB_TOKEN || ''}`,
