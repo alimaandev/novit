@@ -585,6 +585,162 @@ async function deleteProject(project) {
   }
 }
 
+/* ---------- Command palette ---------- */
+
+function buildCommands() {
+  return [
+    {
+      label: 'New note',
+      hint: 'Ctrl+N',
+      action: () => createNote()
+    },
+    {
+      label: 'Quick capture',
+      hint: formatAccelerator(state.settings?.shortcuts?.quickCapture),
+      action: () => window.novit.capture.open('note')
+    },
+    {
+      label: 'Quick task',
+      hint: formatAccelerator(state.settings?.shortcuts?.quickTask),
+      action: () => window.novit.capture.open('task')
+    },
+    { label: 'New project', hint: 'Project', action: () => newProject() },
+    { label: 'Go to notes', hint: 'View', action: () => switchView('notes') },
+    { label: 'Go to tasks', hint: 'View', action: () => switchView('tasks') },
+    { label: 'Go to snippets', hint: 'View', action: () => switchView('snippets') },
+    {
+      label: `Cycle theme (${THEMES[(THEMES.indexOf(state.settings?.theme || 'paper') + 1) % THEMES.length]})`,
+      hint: 'Theme',
+      action: () => cycleTheme()
+    },
+    {
+      label: 'Toggle always on top',
+      hint: 'Pin',
+      action: () => elements.pinButton.click()
+    },
+    { label: 'Open settings', hint: 'Ctrl+,', action: () => openSettings() }
+  ]
+}
+
+function paletteNoteItem(note, hint = 'Note', subtitle = '') {
+  return {
+    label: note.title,
+    subtitle: subtitle || note.project,
+    hint,
+    action: () => openNoteAt(note.path)
+  }
+}
+
+function showPaletteItems(items) {
+  state.paletteItems = items
+  if (state.paletteActive >= items.length) state.paletteActive = 0
+  elements.paletteResults.innerHTML = ''
+  if (items.length === 0) {
+    const empty = document.createElement('li')
+    empty.className = 'palette-empty'
+    empty.textContent = 'No matches'
+    elements.paletteResults.appendChild(empty)
+    return
+  }
+  items.forEach((item, index) => {
+    const li = document.createElement('li')
+    li.className = 'palette-item' + (index === state.paletteActive ? ' active' : '')
+
+    const main = document.createElement('div')
+    main.className = 'palette-main'
+    const label = document.createElement('div')
+    label.className = 'palette-label'
+    label.textContent = item.label
+    main.appendChild(label)
+    if (item.subtitle) {
+      const subtitle = document.createElement('div')
+      subtitle.className = 'palette-sub'
+      subtitle.textContent = item.subtitle
+      main.appendChild(subtitle)
+    }
+
+    const hint = document.createElement('span')
+    hint.className = 'palette-hint'
+    hint.textContent = item.hint || ''
+
+    li.append(main, hint)
+    li.addEventListener('mousedown', (event) => {
+      event.preventDefault()
+      runPaletteItem(item)
+    })
+    li.addEventListener('mousemove', () => {
+      if (state.paletteActive === index) return
+      state.paletteActive = index
+      showPaletteItems(state.paletteItems)
+    })
+    elements.paletteResults.appendChild(li)
+  })
+}
+
+function runPaletteItem(item) {
+  closePalette()
+  item.action()
+}
+
+function paletteQuery(value) {
+  const raw = value
+  const commandMode = raw.startsWith('>')
+  const query = (commandMode ? raw.slice(1) : raw).trim().toLowerCase()
+  const commands = buildCommands()
+    .filter((command) => !query || command.label.toLowerCase().includes(query))
+    .map((command) => ({ ...command, hint: command.hint || 'Command', isCommand: true }))
+
+  if (commandMode) {
+    showPaletteItems(commands)
+    return
+  }
+
+  if (!query) {
+    const recent = state.notes
+      .filter((note) => noteBelongsToView(note))
+      .slice(0, 8)
+      .map((note) => paletteNoteItem(note))
+    showPaletteItems([...commands.slice(0, 5), ...recent])
+    return
+  }
+
+  showPaletteItems(commands)
+  clearTimeout(state.searchTimer)
+  const token = ++state.searchToken
+  state.searchTimer = setTimeout(async () => {
+    try {
+      const results = await window.novit.search.query(query)
+      if (!state.paletteOpen || token !== state.searchToken) return
+      const noteItems = results.map((result) => ({
+        label: result.title,
+        subtitle: `${result.project} · ${result.snippet || ''}`,
+        hint: 'Note',
+        action: () => openNoteAt(result.path, result.line)
+      }))
+      showPaletteItems([...commands, ...noteItems])
+    } catch (error) {
+      showToast(`Search failed: ${errorMessage(error)}`, 'error')
+    }
+  }, 70)
+}
+
+function openPalette(initial = '') {
+  state.paletteOpen = true
+  state.paletteActive = 0
+  elements.palette.classList.remove('hidden')
+  elements.paletteInput.value = initial
+  paletteQuery(initial)
+  elements.paletteInput.focus()
+  elements.paletteInput.select()
+}
+
+function closePalette() {
+  state.paletteOpen = false
+  state.paletteActive = 0
+  elements.palette.classList.add('hidden')
+  editor?.focus()
+}
+
 /* ---------- Images ---------- */
 
 const IMAGE_EXT = {
