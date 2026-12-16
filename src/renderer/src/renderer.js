@@ -702,6 +702,85 @@ function renderTasks() {
   }
 }
 
+async function loadSnippets() {
+  try {
+    state.snippets = await window.novit.snippets.list()
+    renderSnippets()
+  } catch (error) {
+    showToast(`Could not load snippets: ${errorMessage(error)}`, 'error')
+  }
+}
+
+function renderSnippets() {
+  elements.snippetList.innerHTML = ''
+  const query = state.snippetFilter.toLowerCase()
+  const visible = state.snippets.filter((snippet) => {
+    if (!query) return true
+    return (
+      snippet.title.toLowerCase().includes(query) ||
+      snippet.project.toLowerCase().includes(query) ||
+      snippet.language.toLowerCase().includes(query) ||
+      snippet.code.toLowerCase().includes(query)
+    )
+  })
+  elements.snippetCount.textContent = `${visible.length} snippet${visible.length === 1 ? '' : 's'}`
+
+  if (visible.length === 0) {
+    const empty = document.createElement('li')
+    empty.className = 'list-empty'
+    empty.textContent = 'No fenced code blocks found yet. Add one in any note.'
+    elements.snippetList.appendChild(empty)
+    return
+  }
+
+  for (const snippet of visible) {
+    const item = document.createElement('li')
+    item.className = 'snippet-item'
+
+    const head = document.createElement('div')
+    head.className = 'snippet-head'
+    const language = document.createElement('span')
+    language.className = 'snippet-lang'
+    language.textContent = snippet.language
+    const source = document.createElement('span')
+    source.className = 'snippet-source'
+    source.textContent = `${snippet.title} · ${snippet.project} · line ${snippet.line}`
+    const actions = document.createElement('div')
+    actions.className = 'snippet-actions'
+
+    const copy = document.createElement('button')
+    copy.type = 'button'
+    copy.textContent = 'Copy'
+    copy.addEventListener('click', async () => {
+      await copyText(snippet.code)
+      copy.textContent = 'Copied'
+      setTimeout(() => {
+        copy.textContent = 'Copy'
+      }, 1200)
+    })
+
+    const open = document.createElement('button')
+    open.type = 'button'
+    open.textContent = 'Open'
+    open.addEventListener('click', () => openNoteAt(snippet.path, snippet.line))
+
+    actions.append(copy, open)
+    head.append(language, source, actions)
+
+    const code = document.createElement('pre')
+    code.className = 'snippet-code'
+    code.textContent = snippet.code
+
+    item.append(head, code)
+    elements.snippetList.appendChild(item)
+  }
+}
+
+async function openNoteAt(path, line) {
+  await openNote(path, line)
+  switchView('notes', { skipFlush: true })
+}
+
 /* ---------- Command palette ---------- */
 
 function buildCommands() {
