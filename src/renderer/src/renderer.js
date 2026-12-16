@@ -1256,3 +1256,272 @@ function handleDrop(event) {
   event.stopPropagation()
   uploadImages(files)
 }
+
+/* ---------- Event wiring ---------- */
+
+function wireToolbar() {
+  elements.toolbar.addEventListener('mousedown', (event) => {
+    if (event.target.closest('button')) event.preventDefault()
+  })
+
+  elements.bold.addEventListener('click', () => wrapSelection(editor.view, '**'))
+  elements.italic.addEventListener('click', () => wrapSelection(editor.view, '*'))
+  elements.strike.addEventListener('click', () => wrapSelection(editor.view, '~~'))
+  elements.h1.addEventListener('click', () => toggleHeading(editor.view, 1))
+  elements.h2.addEventListener('click', () => toggleHeading(editor.view, 2))
+  elements.h3.addEventListener('click', () => toggleHeading(editor.view, 3))
+  elements.ul.addEventListener('click', () => toggleBulletList(editor.view))
+  elements.ol.addEventListener('click', () => toggleOrderedList(editor.view))
+  elements.task.addEventListener('click', () => toggleTask(editor.view))
+  elements.quote.addEventListener('click', () => toggleQuote(editor.view))
+  elements.inlineCode.addEventListener('click', () => wrapSelection(editor.view, '`', '`', 'code'))
+  elements.codeBlock.addEventListener('click', () =>
+    insertCodeBlock(editor.view, elements.codeLanguage.value || '')
+  )
+  elements.link.addEventListener('click', () => {
+    const url = window.prompt('Link URL:', 'https://')
+    if (!url) return
+    insertLink(editor.view, url)
+  })
+  elements.image.addEventListener('click', () => elements.imageInput.click())
+  elements.imageInput.addEventListener('change', async () => {
+    await uploadImages(elements.imageInput.files)
+    elements.imageInput.value = ''
+  })
+}
+
+function wireStaticEvents() {
+  for (const tab of elements.viewTabs) {
+    tab.addEventListener('click', () => switchView(tab.dataset.view))
+  }
+
+  for (const tab of elements.tabs) {
+    tab.addEventListener('click', () => applyMode(tab.dataset.mode, true))
+  }
+
+  elements.newNote.addEventListener('click', createNote)
+  elements.newProject.addEventListener('click', newProject)
+  elements.noteSearch.addEventListener('input', () => {
+    state.noteFilter = elements.noteSearch.value
+    renderNotes()
+  })
+  elements.noteTitle.addEventListener('input', () => {
+    clearTimeout(state.renameTimer)
+    state.renameTimer = setTimeout(() => {
+      state.renameTimer = null
+      runPendingRename()
+    }, 700)
+  })
+  elements.noteTitle.addEventListener('blur', () => {
+    if (!elements.noteTitle.value.trim() && state.active) {
+      clearTimeout(state.renameTimer)
+      state.renameTimer = null
+      elements.noteTitle.value = state.active.title
+      return
+    }
+    if (state.renameTimer) runPendingRename()
+  })
+  elements.noteTitle.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      runPendingRename()
+      editor?.focus()
+    } else if (event.key === 'Escape' && state.active) {
+      event.preventDefault()
+      clearTimeout(state.renameTimer)
+      state.renameTimer = null
+      elements.noteTitle.value = state.active.title
+      editor?.focus()
+    }
+  })
+  elements.noteProject.addEventListener('change', () =>
+    moveActiveToProject(elements.noteProject.value)
+  )
+
+  elements.searchButton.addEventListener('click', () => openPalette())
+  elements.themeButton.addEventListener('click', cycleTheme)
+  elements.settingsButton.addEventListener('click', openSettings)
+  elements.pinButton.addEventListener('click', async () => {
+    const pinned = await window.novit.window.toggleAlwaysOnTop()
+    elements.pinButton.classList.toggle('active', pinned)
+  })
+  elements.maximizeButton.addEventListener('click', async () => {
+    const maximized = await window.novit.window.toggleMaximize()
+    elements.maximizeButton.classList.toggle('maximized', maximized)
+  })
+  elements.minimizeButton.addEventListener('click', () => window.novit.window.minimize())
+  elements.hideButton.addEventListener('click', async () => {
+    await flushSave()
+    window.novit.window.hide()
+  })
+
+  elements.taskQuickAdd.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    const text = elements.taskInput.value.trim()
+    if (!text) return
+    try {
+      await window.novit.tasks.quickAdd(text)
+      elements.taskInput.value = ''
+      await loadTasks()
+      showToast('Task added', 'success')
+    } catch (error) {
+      showToast(`Could not add task: ${errorMessage(error)}`, 'error')
+    }
+  })
+
+  for (const button of elements.taskFilters.querySelectorAll('.filter')) {
+    button.addEventListener('click', () => {
+      state.taskFilter = button.dataset.filter
+      for (const other of elements.taskFilters.querySelectorAll('.filter')) {
+        other.classList.toggle('active', other === button)
+      }
+      renderTasks()
+    })
+  }
+
+  elements.snippetSearch.addEventListener('input', () => {
+    state.snippetFilter = elements.snippetSearch.value
+    renderSnippets()
+  })
+
+  elements.paletteInput.addEventListener('input', () => paletteQuery(elements.paletteInput.value))
+  elements.paletteInput.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      if (state.paletteItems.length === 0) return
+      state.paletteActive = (state.paletteActive + 1) % state.paletteItems.length
+      showPaletteItems(state.paletteItems)
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      if (state.paletteItems.length === 0) return
+      state.paletteActive =
+        (state.paletteActive - 1 + state.paletteItems.length) % state.paletteItems.length
+      showPaletteItems(state.paletteItems)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      const item = state.paletteItems[state.paletteActive]
+      if (item) runPaletteItem(item)
+    } else if (event.key === 'Escape') {
+      closePalette()
+    }
+  })
+  elements.palette.addEventListener('mousedown', (event) => {
+    if (event.target === elements.palette) closePalette()
+  })
+
+  elements.settingsClose.addEventListener('click', closeSettings)
+  elements.settingsSave.addEventListener('click', saveShortcuts)
+  elements.shortcutsReset.addEventListener('click', resetShortcutFields)
+  elements.settingsModal.addEventListener('mousedown', (event) => {
+    if (event.target === elements.settingsModal) closeSettings()
+  })
+
+  elements.editorHost.addEventListener('paste', handlePaste, true)
+  elements.editorHost.addEventListener('drop', handleDrop, true)
+
+  elements.preview.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]')
+    if (!link) return
+    const href = link.getAttribute('href') || ''
+
+    if (link.dataset.external === 'true' || /^https?:\/\//i.test(href)) {
+      event.preventDefault()
+      window.novit.window.openExternal(href)
+      return
+    }
+
+    if (!href || href.startsWith('#')) return
+    event.preventDefault()
+
+    if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return
+    if (!/\.md(?:[#?].*)?$/i.test(href)) {
+      showToast('Only Markdown note links can be opened inside Novit.', 'error')
+      return
+    }
+
+    const target = resolveRelativePath(state.active?.path || '', href)
+    if (!target) return
+    const note = state.notes.find((entry) => entry.path.toLowerCase() === target.toLowerCase())
+    if (note) openNoteAt(note.path)
+    else showToast(`Note not found: ${target}`, 'error')
+  })
+
+  editor = createEditor(elements.editorHost, {
+    value: '',
+    onChange: (text) => {
+      state.text = text
+      state.revision += 1
+      updateStats()
+      markDirty()
+      if (state.mode !== 'edit') schedulePreview()
+    }
+  })
+
+  wireToolbar()
+  wireShortcutInputs()
+}
+
+function wireKeyboard() {
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      const mod = event.ctrlKey || event.metaKey
+      if (mod && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        if (state.paletteOpen) closePalette()
+        else openPalette()
+      } else if (mod && event.key.toLowerCase() === 'n') {
+        event.preventDefault()
+        createNote()
+      } else if (mod && event.key.toLowerCase() === 's') {
+        event.preventDefault()
+        flushSave()
+        showToast('Saved', 'success')
+      } else if (mod && event.key === ',') {
+        event.preventDefault()
+        openSettings()
+      } else if (event.key === 'Escape') {
+        if (state.paletteOpen) closePalette()
+        else if (state.settingsOpen) closeSettings()
+      }
+    },
+    true
+  )
+}
+
+function wireAppEvents() {
+  window.novit.onNewNoteRequested(() => {
+    switchView('notes', { skipFlush: true })
+    createNote()
+  })
+  window.novit.onOpenSearch(() => openPalette())
+  window.novit.onOpenSettings(() => openSettings())
+  window.novit.onAlwaysOnTopChanged((pinned) =>
+    elements.pinButton.classList.toggle('active', pinned)
+  )
+  window.novit.onMaximizedChanged((maximized) =>
+    elements.maximizeButton.classList.toggle('maximized', maximized)
+  )
+  window.novit.onShortcutsStatus((failures) => {
+    for (const failure of failures || []) {
+      showToast(`${failure.accelerator}: ${failure.message}`, 'error')
+    }
+  })
+  window.novit.onNotesChanged(() => {
+    clearTimeout(state.refreshTimer)
+    state.refreshTimer = setTimeout(async () => {
+      try {
+        await refreshNotes()
+        if (state.view === 'tasks') await loadTasks()
+        if (state.view === 'snippets') await loadSnippets()
+      } catch (error) {
+        console.error(error)
+      }
+    }, 180)
+  })
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) flushSave()
+  })
+  window.addEventListener('blur', () => flushSave())
+}
