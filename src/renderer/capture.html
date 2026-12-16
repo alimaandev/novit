@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: novit-media:; script-src 'self'; connect-src 'self' ws:"
+    />
+    <title>Novit — Quick capture</title>
+    <link rel="icon" type="image/png" href="/assets/logo.png" />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body class="capture-body">
+    <header class="capture-bar">
+      <div class="capture-heading">
+        <img class="brand-mark brand-mark-sm" src="/assets/logo.png" alt="" aria-hidden="true" />
+        <span class="capture-brand">Novit</span>
+        <span id="capture-mode" class="capture-mode">Note</span>
+      </div>
+      <button id="capture-close" class="capture-close" type="button" title="Close">×</button>
+    </header>
+
+    <textarea
+      id="capture-input"
+      placeholder="Jot it down…"
+      spellcheck="false"
+      autofocus
+    ></textarea>
+
+    <footer class="capture-footer">
+      <select id="capture-project" title="Save to project"></select>
+      <span id="capture-hint">Enter to save · Shift+Enter for a new line · Esc to close</span>
+    </footer>
+
+    <script type="module" src="/src/capture.js"></script>
+  </body>
+</html>
