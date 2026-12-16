@@ -110,101 +110,286 @@
       </section>
 
       <section id="features" class="section">
-        <div class="section-head">
-          <p class="section-kicker">Features</p>
-          <h2>Everything a scratchpad should be.<br />Nothing it shouldn't.</h2>
-        </div>
-        <div class="feature-grid">
-          <article class="card">
-            <div class="card-icon">🪟</div>
-            <h3>Floating window</h3>
-            <p>Frameless and always-on-top. Pin it, move it, or let it hover over your editor while you work.</p>
-          </article>
-          <article class="card">
-            <div class="card-icon">⌨️</div>
-            <h3>Global hotkey</h3>
-            <p><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> summons Novit from anywhere — no alt-tabbing through windows.</p>
-          </article>
-          <article class="card">
-            <div class="card-icon">✍️</div>
-            <h3>WYSIWYG editor</h3>
-            <p>A formatting toolbar over a live preview. Markdown stays readable underneath, always.</p>
-          </article>
-          <article class="card">
-            <div class="card-icon">💾</div>
-            <h3>Autosave</h3>
-            <p>Debounced saving to real <code>.md</code> files. Your notes are plain text you own — back them up, sync them, edit them anywhere.</p>
-          </article>
-          <article class="card">
-            <div class="card-icon">🧭</div>
-            <h3>Command palette</h3>
-            <p><kbd>Ctrl</kbd>+<kbd>K</kbd> to switch notes and run actions without ever touching the mouse.</p>
-          </article>
-          <article class="card">
-            <div class="card-icon">🖥️</div>
-            <h3>System tray</h3>
-            <p>Show, hide, create a note, or quit — all from the tray. Novit stays out of your way until you need it.</p>
-          </article>
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">The workspace</p>
+              <h2>Small surface.<br />Everything in reach.</h2>
+            </div>
+            <p class="section-sub">
+              Capture in seconds, organize without ceremony, and keep every note readable in
+              any editor.
+            </p>
+          </div>
+
+          <div class="feature-grid">
+            <article class="card">
+              <span class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2h5.5A2.5 2.5 0 0 1 20 9.5v7A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z" />
+                  <path d="M8 12h8M8 15h5" />
+                </svg>
+              </span>
+              <h3>Local-first by default</h3>
+              <p>
+                Plain Markdown files in one folder. No account, no database, no lock-in — back
+                them up, sync them, or open them anywhere.
+              </p>
+            </article>
+
+            <article class="card">
+              <span class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <path d="M4 6.5h6l1.5 2H20v9.5H4z" />
+                  <path d="M9 13.5h6M12 11v5" />
+                </svg>
+              </span>
+              <h3>Projects, not folders</h3>
+              <p>
+                An Inbox for loose thoughts and projects for everything else. Rename, move or
+                delete notes without touching a file manager.
+              </p>
+            </article>
+
+            <article class="card">
+              <span class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+                  <path d="M12 4.5v15M7 8.5h2M7 11.5h2M15 8.5h2M15 11.5h2" />
+                </svg>
+              </span>
+              <h3>One sheet, three views</h3>
+              <p>
+                Write in a source-first editor, preview the rendered page, or keep both side by
+                side. Markdown stays canonical.
+              </p>
+            </article>
+
+            <article class="card">
+              <span class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
+                  <path d="m7.5 12.2 2.4 2.4 4.9-5" />
+                </svg>
+              </span>
+              <h3>Tasks that write back</h3>
+              <p>
+                Tick a box in the preview and the Markdown changes with it. Due dates,
+                priorities, tags and a quick-add bar are built in.
+              </p>
+            </article>
+
+            <article class="card">
+              <span class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <circle cx="11" cy="11" r="6.5" />
+                  <path d="m16 16 4.5 4.5" />
+                </svg>
+              </span>
+              <h3>Search that keeps up</h3>
+              <p>
+                Full-text search across titles and bodies, plus a <kbd>Ctrl</kbd> <kbd>K</kbd>
+                palette for notes, projects and commands.
+              </p>
+            </article>
+
+            <article class="card">
+              <span class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <path d="M13 3 5 13.5h5L9 21l8-10.5h-5z" />
+                </svg>
+              </span>
+              <h3>Capture from anywhere</h3>
+              <p>
+                Global hotkeys for quick notes and tasks. Attachments and a snippet library stay
+                close, without interrupting what you were doing.
+              </p>
+            </article>
+          </div>
+
+          <div class="stats">
+            <div class="stat">
+              <span class="stat-value">100%</span>
+              <span class="stat-label">plain Markdown</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">8</span>
+              <span class="stat-label">themes, one click</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">0</span>
+              <span class="stat-label">accounts required</span>
+            </div>
+          </div>
         </div>
       </section>
 
       <section id="themes" class="section">
-        <div class="section-head">
-          <p class="section-kicker">Themes</p>
-          <h2>Four moods, one palette of pixel warmth.</h2>
-          <p class="section-sub">Switch with one click from the titlebar. Your choice sticks between restarts.</p>
-        </div>
-        <div class="theme-grid">
-          <article class="theme-card" style="--t-bg: #2e2910; --t-green: #2c5745; --t-cream: #ebe3a7; --t-orange: #eb7d00;">
-            <div class="theme-swatches"><span></span><span></span><span></span></div>
-            <h3>Olive</h3>
-            <p>Warm parchment &amp; forest tones. The default.</p>
-          </article>
-          <article class="theme-card" style="--t-bg: #171226; --t-green: #4a3f73; --t-cream: #e9defc; --t-orange: #b388ff;">
-            <div class="theme-swatches"><span></span><span></span><span></span></div>
-            <h3>Purple</h3>
-            <p>Deep violet with a lavender glow.</p>
-          </article>
-          <article class="theme-card" style="--t-bg: #0d1a1f; --t-green: #14505f; --t-cream: #d7f5f2; --t-orange: #29c7dc;">
-            <div class="theme-swatches"><span></span><span></span><span></span></div>
-            <h3>Cyan</h3>
-            <p>Night-sea tones with an electric accent.</p>
-          </article>
-          <article class="theme-card" style="--t-bg: #1e0d11; --t-green: #5b2430; --t-cream: #ffdcdc; --t-orange: #ff6b81;">
-            <div class="theme-swatches"><span></span><span></span><span></span></div>
-            <h3>Crimson</h3>
-            <p>Dark wine with a rosy highlight.</p>
-          </article>
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Appearance</p>
+              <h2>Eight themes.<br />One quiet interface.</h2>
+            </div>
+            <p class="section-sub">
+              Neutral paper by default, with light and dark palettes for however you work. Your
+              choice sticks between restarts.
+            </p>
+          </div>
+
+          <div class="theme-grid">
+            <article class="theme-card" style="--t-bg: #f7f7f5; --t-surface: #ffffff; --t-border: #e9e9e6; --t-accent: #5e6ad2;">
+              <div class="theme-chip" aria-hidden="true"><span class="chip-side"></span><span class="chip-sheet"></span><span class="chip-accent"></span></div>
+              <div class="theme-meta"><h3>Paper</h3><span class="theme-default">Default</span></div>
+              <p>Warm neutral and indigo ink.</p>
+            </article>
+            <article class="theme-card" style="--t-bg: #f6f7f9; --t-surface: #ffffff; --t-border: #e5e8ee; --t-accent: #5e6ad2;">
+              <div class="theme-chip" aria-hidden="true"><span class="chip-side"></span><span class="chip-sheet"></span><span class="chip-accent"></span></div>
+              <div class="theme-meta"><h3>Snow</h3></div>
+              <p>Cool grey with a clear indigo.</p>
+            </article>
+            <article class="theme-card" style="--t-bg: #f5f7f3; --t-surface: #ffffff; --t-border: #e3e8df; --t-accent: #4d7c5f;">
+              <div class="theme-chip" aria-hidden="true"><span class="chip-side"></span><span class="chip-sheet"></span><span class="chip-accent"></span></div>
+              <div class="theme-meta"><h3>Sage</h3></div>
+              <p>Quiet green on soft neutral.</p>
+            </article>
+            <article class="theme-card" style="--t-bg: #f8f4f5; --t-surface: #ffffff; --t-border: #eee2e6; --t-accent: #b85c78;">
+              <div class="theme-chip" aria-hidden="true"><span class="chip-side"></span><span class="chip-sheet"></span><span class="chip-accent"></span></div>
+              <div class="theme-meta"><h3>Rose</h3></div>
+              <p>Blush surfaces, berry accent.</p>
+            </article>
+            <article class="theme-card" style="--t-bg: #111214; --t-surface: #161719; --t-border: #26282c; --t-accent: #7f8ae8;">
+              <div class="theme-chip" aria-hidden="true"><span class="chip-side"></span><span class="chip-sheet"></span><span class="chip-accent"></span></div>
+              <div class="theme-meta"><h3>Ink</h3></div>
+              <p>Near-black with a soft indigo glow.</p>
+            </article>
+            <article class="theme-card" style="--t-bg: #131218; --t-surface: #19181f; --t-border: #2a2834; --t-accent: #9f8ff2;">
+              <div class="theme-chip" aria-hidden="true"><span class="chip-side"></span><span class="chip-sheet"></span><span class="chip-accent"></span></div>
+              <div class="theme-meta"><h3>Dusk</h3></div>
+              <p>Deep violet neutrals.</p>
+            </article>
+            <article class="theme-card" style="--t-bg: #101312; --t-surface: #161a18; --t-border: #272e2a; --t-accent: #7fd6a4;">
+              <div class="theme-chip" aria-hidden="true"><span class="chip-side"></span><span class="chip-sheet"></span><span class="chip-accent"></span></div>
+              <div class="theme-meta"><h3>Forest</h3></div>
+              <p>Dark green with a fresh mint.</p>
+            </article>
+            <article class="theme-card" style="--t-bg: #0c0e13; --t-surface: #12141b; --t-border: #242832; --t-accent: #7aa2ff;">
+              <div class="theme-chip" aria-hidden="true"><span class="chip-side"></span><span class="chip-sheet"></span><span class="chip-accent"></span></div>
+              <div class="theme-meta"><h3>Midnight</h3></div>
+              <p>Blue-black with a clear night sky.</p>
+            </article>
+          </div>
         </div>
       </section>
 
       <section id="shortcuts" class="section">
-        <div class="section-head">
-          <p class="section-kicker">Shortcuts</p>
-          <h2>Never leave the keyboard.</h2>
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Keyboard first</p>
+              <h2>Faster than a mouse.</h2>
+            </div>
+            <p class="section-sub">
+              Capture without switching windows, then move through the app without leaving the
+              keyboard.
+            </p>
+          </div>
+
+          <div class="shortcut-grid">
+            <div class="shortcut-panel">
+              <div class="shortcut-head">
+                <span>Everywhere</span><span class="shortcut-tag">Global</span>
+              </div>
+              <div class="shortcut">
+                <span>Show / hide Novit</span>
+                <span class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>N</kbd></span>
+              </div>
+              <div class="shortcut">
+                <span>Quick capture</span>
+                <span class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Space</kbd></span>
+              </div>
+              <div class="shortcut">
+                <span>Quick task</span>
+                <span class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>T</kbd></span>
+              </div>
+              <div class="shortcut">
+                <span>Search</span>
+                <span class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>F</kbd></span>
+              </div>
+            </div>
+
+            <div class="shortcut-panel">
+              <div class="shortcut-head"><span>In the app</span></div>
+              <div class="shortcut">
+                <span>Command palette</span>
+                <span class="keys"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+              </div>
+              <div class="shortcut">
+                <span>New note</span>
+                <span class="keys"><kbd>Ctrl</kbd><kbd>N</kbd></span>
+              </div>
+              <div class="shortcut">
+                <span>Save now</span>
+                <span class="keys"><kbd>Ctrl</kbd><kbd>S</kbd></span>
+              </div>
+              <div class="shortcut">
+                <span>Settings</span>
+                <span class="keys"><kbd>Ctrl</kbd><kbd>,</kbd></span>
+              </div>
+            </div>
+          </div>
+          <p class="shortcut-note">
+            Every global hotkey is remappable in Settings → Shortcuts. Conflicts are reported
+            before anything is saved.
+          </p>
         </div>
-        <div class="shortcut-list">
-          <div class="shortcut"><span class="shortcut-name">Show / hide window</span><span class="shortcut-keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Shift</kbd><span class="plus">+</span><kbd>N</kbd><span class="shortcut-global">global</span></span></div>
-          <div class="shortcut"><span class="shortcut-name">New note</span><span class="shortcut-keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>N</kbd></span></div>
-          <div class="shortcut"><span class="shortcut-name">Command palette</span><span class="shortcut-keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>K</kbd></span></div>
-          <div class="shortcut"><span class="shortcut-name">Close palette</span><span class="shortcut-keys"><kbd>Esc</kbd></span></div>
+      </section>
+
+      <section class="cta-section">
+        <div class="wrap cta">
+          <div>
+            <p class="section-kicker">Get Novit</p>
+            <h2>A quieter place for your notes.</h2>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-primary btn-lg" href="/api/download">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 3v12" /><path d="M7 11l5 5 5-5" /><path d="M4 20h16" />
+              </svg>
+              Download v2.0.0
+            </a>
+            <a class="cta-link" href="#features">Explore the workspace</a>
+          </div>
         </div>
       </section>
     </main>
 
     <footer class="footer">
-      <div class="footer-inner">
+      <div class="wrap footer-inner">
         <div class="footer-brand">
           <img class="brand-mark" src="/assets/logo.png" alt="Novit" />
           <span class="brand-name">Novit</span>
         </div>
-        <p class="footer-tag">A floating Markdown scratchpad. Notes are just <code>.md</code> files.</p>
+        <p class="footer-tag">
+          A local-first Markdown workspace. Notes are just <code>.md</code> files.
+        </p>
         <div class="footer-links">
           <a href="https://github.com/alimaandev/novit" target="_blank" rel="noopener">GitHub</a>
-          <a href="https://github.com/alimaandev/novit/releases" target="_blank" rel="noopener">Releases</a>
-          <a href="https://github.com/alimaandev/novit/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+          <a href="https://github.com/alimaandev/novit/releases" target="_blank" rel="noopener"
+            >Releases</a
+          >
+          <a href="https://github.com/alimaandev/novit/blob/main/LICENSE" target="_blank" rel="noopener"
+            >MIT License</a
+          >
         </div>
-        <p class="footer-copy">© 2026 Ali Sher · Built with Electron &amp; electron-vite · <span id="dl-count" class="dl-count" title="Downloads from this site">… downloads</span></p>
+        <p class="footer-copy">
+          © 2026 Ali Sher · Built with Electron &amp; electron-vite<span
+            id="dl-count"
+            class="dl-count"
+            title="Downloads from this site"
+            hidden
+          ></span>
+        </p>
       </div>
     </footer>
 
