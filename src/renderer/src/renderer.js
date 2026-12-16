@@ -176,6 +176,24 @@ function toggleTaskInEditor(lineIndex, checked) {
   editor.view.dispatch({ changes: { from: line.from, to: line.to, insert: next } })
 }
 
+function applyMode(mode, persist = false) {
+  const next = ['edit', 'split', 'preview'].includes(mode) ? mode : 'split'
+  state.mode = next
+  elements.content.dataset.mode = next
+  for (const tab of elements.tabs) {
+    tab.classList.toggle('active', tab.dataset.mode === next)
+  }
+  elements.toolbar.classList.toggle('hidden', next === 'preview')
+  if (next !== 'edit') renderPreview()
+  if (next !== 'preview') {
+    requestAnimationFrame(() => editor?.refresh())
+  }
+  if (persist && state.settings) {
+    state.settings.editorMode = next
+    window.novit.settings.update({ editorMode: next }).catch(() => {})
+  }
+}
+
 /* ---------- Projects and notes ---------- */
 
 function setActiveProject(project, persist = true) {
