@@ -145,6 +145,26 @@
           </div>
         </section>
 
+        <section id="view-tasks" class="view hidden">
+          <div class="view-head">
+            <div>
+              <p class="view-kicker">Across all projects</p>
+              <h1>Quick tasks</h1>
+            </div>
+            <span id="task-count" class="view-count"></span>
+          </div>
+          <form id="task-quick-add" class="quick-add">
+            <input id="task-input" type="text" placeholder="Add a task to Inbox/Tasks…" spellcheck="false" />
+            <button type="submit">Add</button>
+          </form>
+          <div class="filter-row" id="task-filters">
+            <button type="button" class="filter active" data-filter="open">Open</button>
+            <button type="button" class="filter" data-filter="all">All</button>
+            <button type="button" class="filter" data-filter="done">Done</button>
+          </div>
+          <ul id="task-list" class="task-list"></ul>
+        </section>
+
     </div>
 
     <div id="palette" class="hidden">

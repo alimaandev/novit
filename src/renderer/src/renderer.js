@@ -585,6 +585,123 @@ async function deleteProject(project) {
   }
 }
 
+/* ---------- Views ---------- */
+
+async function switchView(view, { skipFlush = false } = {}) {
+  if (!skipFlush) await flushSave()
+  state.view = view
+  for (const tab of elements.viewTabs) tab.classList.toggle('active', tab.dataset.view === view)
+  elements.viewNotes.classList.toggle('hidden', view !== 'notes')
+  elements.viewTasks.classList.toggle('hidden', view !== 'tasks')
+  elements.viewSnippets.classList.toggle('hidden', view !== 'snippets')
+  if (view === 'tasks') loadTasks()
+  else if (view === 'snippets') loadSnippets()
+  else requestAnimationFrame(() => editor?.refresh())
+}
+
+async function loadTasks() {
+  try {
+    state.tasks = await window.novit.tasks.list()
+    renderTasks()
+  } catch (error) {
+    showToast(`Could not load tasks: ${errorMessage(error)}`, 'error')
+  }
+}
+
+function renderTasks() {
+  elements.taskList.innerHTML = ''
+  const openCount = state.tasks.filter((task) => !task.checked).length
+  elements.taskCount.textContent = `${openCount} open`
+
+  const visible = state.tasks.filter((task) => {
+    if (state.taskFilter === 'open') return !task.checked
+    if (state.taskFilter === 'done') return task.checked
+    return true
+  })
+
+  if (visible.length === 0) {
+    const empty = document.createElement('li')
+    empty.className = 'list-empty'
+    empty.textContent =
+      state.taskFilter === 'done'
+        ? 'No completed tasks yet.'
+        : 'No tasks yet. Add one above or write - [ ] in any note.'
+    elements.taskList.appendChild(empty)
+    return
+  }
+
+  const today = todayISO()
+  for (const task of visible) {
+    const item = document.createElement('li')
+    item.className = `task-item${task.checked ? ' done' : ''}`
+
+    const checkbox = document.createElement('input')
+    checkbox.type = 'checkbox'
+    checkbox.className = 'task-check'
+    checkbox.checked = task.checked
+    checkbox.addEventListener('change', async () => {
+      try {
+        await flushSave()
+        await window.novit.tasks.toggle(task.path, task.line, checkbox.checked)
+        await loadTasks()
+        if (state.active?.path === task.path) {
+          const text = await window.novit.notes.read(task.path)
+          state.text = text
+          state.revision += 1
+          state.dirty = false
+          editor.setValue(text)
+          if (state.mode !== 'edit') renderPreview()
+          setSaveStatus('saved')
+          updateStats()
+        }
+      } catch (error) {
+        checkbox.checked = !checkbox.checked
+        showToast(`Could not update task: ${errorMessage(error)}`, 'error')
+      }
+    })
+
+    const main = document.createElement('div')
+    main.className = 'task-main'
+    const text = document.createElement('div')
+    text.className = 'task-text'
+    text.textContent = task.text || '(untitled task)'
+    text.title = 'Open note at this task'
+    text.addEventListener('click', () => openNoteAt(task.path, task.line))
+    main.appendChild(text)
+
+    const meta = document.createElement('div')
+    meta.className = 'task-meta'
+    const noteBadge = document.createElement('span')
+    noteBadge.className = 'task-note'
+    noteBadge.textContent = `${task.project} · ${task.title}`
+    meta.appendChild(noteBadge)
+
+    if (task.due) {
+      const due = document.createElement('span')
+      due.className = `task-badge due${task.due < today ? ' overdue' : ''}`
+      due.textContent =
+        task.due < today ? `overdue ${formatDueDate(task.due)}` : `due ${formatDueDate(task.due)}`
+      meta.appendChild(due)
+    }
+    if (task.priority) {
+      const priority = document.createElement('span')
+      priority.className = `task-badge priority-${task.priority}`
+      priority.textContent = task.priority
+      meta.appendChild(priority)
+    }
+    for (const tag of task.tags || []) {
+      const badge = document.createElement('span')
+      badge.className = 'task-badge'
+      badge.textContent = `#${tag}`
+      meta.appendChild(badge)
+    }
+
+    main.appendChild(meta)
+    item.append(checkbox, main)
+    elements.taskList.appendChild(item)
+  }
+}
+
 /* ---------- Command palette ---------- */
 
 function buildCommands() {
