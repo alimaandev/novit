@@ -45,7 +45,7 @@
     "electron": "^39.8.10",
     "electron-builder": "^26.18.0",
     "electron-vite": "^5.0.0",
-    "eslint": "^9.39.1",
+    "eslint": "^10.17.0",
     "prettier": "^3.10.2",
     "vite": "^7.3.8",
     "vitest": "^5.1.2"
